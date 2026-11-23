@@ -4,19 +4,18 @@
 #include "pico/stdlib.h"
 
 #include "screen.h"
-#include "config.h"
 #include "perf.h"
 #include "draw_room.h"
 #include "sprite_shadow.h"
 #include "darkness.h"
-#include "gamepad.h"
+
+#include "../config.h"
+#include "../gamepad.h"
 
 #include "lib/vga_8bit.h"
 #include "lib/vga_image_8bit.h"
 #include "lib/vga_font_8bit.h"
 #include "lib/mem.h"
-
-#include "game_data.h"
 
 static struct MEM_ARENA draw_frame_arena;
 
@@ -227,29 +226,14 @@ static void draw_room(void)
     if (game_state.player.darkness_enabled) {
         int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2;
         int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + 4;
-        darkness_darken(&game_state.darkness[1], &game_state.darkness[2], x, y, 4, 4, 2);
-        darkness_darken(&game_state.darkness[0], &game_state.darkness[1], x, y, 4, 4, 1);
-        darkness_clear(&game_state.darkness[0], x, y, 0x00);
+        darkness_shade_between(&game_state.darkness[1], &game_state.darkness[2], x, y, 4, 4, 2);
+        darkness_shade_between(&game_state.darkness[0], &game_state.darkness[1], x, y, 4, 4, 1);
+        darkness_black_outside(&game_state.darkness[0], x, y, 0x00);
     }
 
     draw_effects();
     draw_texts();
     RUN_PERF(room_fg_us);
-
-    if (game_state.display.show_perf) {
-        int sx = game_state.player.x - game_state.screen_x;
-        int sy = game_state.player.y - game_state.screen_y;
-        int w = game_state.player.char_anim.anim->collision.w;
-        int h = game_state.player.char_anim.anim->collision.h;
-        for (int x = 0; x < w; x++) {
-            vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy][sx+x] = 0x38;
-            vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+h-1][sx+x] = 0x38;
-        }
-        for (int y = 0; y < h; y++) {
-            vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx] = 0x38;
-            vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx+w-1] = 0x38;
-        }
-    }
 }
 
 static void draw_header(void)

@@ -9,8 +9,8 @@
 #include "lib/compilation_timestamp.h"
 
 #include "core_msg.h"
-#include "screen.h"
 #include "game.h"
+#include "render/screen.h"
 
 void core1_main(void);
 

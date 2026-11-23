@@ -14,7 +14,7 @@ struct DARKNESS {
 };
 
 void darkness_load_circle(struct DARKNESS *dark, int radius);
-void darkness_clear(struct DARKNESS *dark, int x, int y, uint8_t color);
-void darkness_darken(struct DARKNESS *inner, struct DARKNESS *outer, int x, int y, int inner_dx, int inner_dy, int level);
+void darkness_black_outside(struct DARKNESS *dark, int x, int y, uint8_t color);
+void darkness_shade_between(struct DARKNESS *inner, struct DARKNESS *outer, int x, int y, int inner_dx, int inner_dy, int level);
 
 #endif /* DARKNESS_H_FILE */

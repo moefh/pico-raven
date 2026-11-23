@@ -2,8 +2,8 @@
 
 #include "draw_room.h"
 
-#include "game.h"
-#include "game_data.h"
+#include "../game.h"
+
 #include "lib/vga_8bit.h"
 #include "lib/mem.h"
 

@@ -116,11 +116,16 @@ void core1_main(void)
     // required because we'll write to flash on core0:
     flash_safe_execute_core_init();
 
+    uint32_t last_joy_update = 0;
     while (true) {
-        // request joy update
-        joy.last = joy.cur;
-        joy_wii_i2c_request_state(&joy);
-        uint32_t joy_req_us = time_us_32();
+        // don't update joy more than once every 9ms
+        bool update_joy = time_us_32() - last_joy_update > 9000;
+        uint32_t joy_req_us = 0;
+        if (update_joy) {  // request joy update
+            joy.last = joy.cur;
+            joy_wii_i2c_request_state(&joy);
+            joy_req_us = time_us_32();
+        }
 
         // it takes (SOUND_I2S_BUFFER_NUM_SAMPLES / SND_SAMPLE_FREQUENCY)
         // seconds to play one buffer full of samples; to be safe we sleep
@@ -128,10 +133,13 @@ void core1_main(void)
         // prepare
         sleep_ms(1000 * SOUND_I2S_BUFFER_NUM_SAMPLES / SND_SAMPLE_FREQUENCY / 3);
 
-        // ensure 200us have elapsed since joy update request
-        while (time_us_32() - joy_req_us < 200) sleep_us(10);
-        joy_wii_i2c_read_state(&joy);
-        msg_joy_state(joy.cur, joy.last);
+        if (update_joy) {  // read joy state
+            // ensure 200us have elapsed since joy update request
+            while (time_us_32() - joy_req_us < 200) sleep_us(10);
+            joy_wii_i2c_read_state(&joy);
+            msg_joy_state(joy.cur, joy.last);
+            last_joy_update = time_us_32();
+        }
 
         union CORE_MSG msg;
         while (core1_msg_try_recv(&msg)) {

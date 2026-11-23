@@ -1,7 +1,8 @@
 #include <string.h>
 
 #include "darkness.h"
-#include "game.h"
+
+#include "../game.h"
 
 #include "lib/vga_8bit.h"
 
@@ -37,7 +38,7 @@ void darkness_load_circle(struct DARKNESS *dark, int radius)
     dark->num_rows = center * 2 + 1;
 }
 
-void darkness_clear(struct DARKNESS *dark, int x, int y, uint8_t color)
+void darkness_black_outside(struct DARKNESS *dark, int x, int y, uint8_t color)
 {
     int dark_x = x - game_state.screen_x - dark->num_rows/2;
     int dark_y = y - game_state.screen_y + vga_image_screen.y_min - dark->num_rows/2;
@@ -59,7 +60,7 @@ void darkness_clear(struct DARKNESS *dark, int x, int y, uint8_t color)
     }
 }
 
-static void darken_screen_line(int x, int y, int len, int level)
+static void shade_screen_line(int x, int y, int len, int level)
 {
     uint8_t *p = vga_screen.lines8[y] + x;
     if (level == 2) {
@@ -75,7 +76,7 @@ static void darken_screen_line(int x, int y, int len, int level)
     }
 }
 
-void darkness_darken(struct DARKNESS *outer, struct DARKNESS *inner, int x, int y, int inner_dx, int inner_dy, int level)
+void darkness_shade_between(struct DARKNESS *outer, struct DARKNESS *inner, int x, int y, int inner_dx, int inner_dy, int level)
 {
     int outer_x = x - game_state.screen_x - outer->num_rows/2;
     int outer_y = y - game_state.screen_y + vga_image_screen.y_min - outer->num_rows/2;
@@ -85,14 +86,14 @@ void darkness_darken(struct DARKNESS *outer, struct DARKNESS *inner, int x, int 
         if (y < SCREEN_HEADER_HEIGHT || y >= vga_screen.height) continue;
         int x = outer->row[i].xs + outer_x;
         int len = outer->row[i].xe - outer->row[i].xs;
-        darken_screen_line(x, y, len, level);
+        shade_screen_line(x, y, len, level);
     }
     for (int i = inner->num_rows + inner_dy; i < outer->num_rows; i++) {
         int y = outer_y + i;
         if (y < SCREEN_HEADER_HEIGHT || y >= vga_screen.height) continue;
         int x = outer->row[i].xs + outer_x;
         int len = outer->row[i].xe - outer->row[i].xs;
-        darken_screen_line(x, y, len, level);
+        shade_screen_line(x, y, len, level);
     }
     for (int i = 0; i < inner->num_rows; i++) {
         int y = outer_y + inner_dx + i;
@@ -100,10 +101,10 @@ void darkness_darken(struct DARKNESS *outer, struct DARKNESS *inner, int x, int 
 
         int x1 = outer->row[i + inner_dy].xs + outer_x;
         int len1 = inner->row[i].xs + inner_dx - outer->row[i + inner_dy].xs;
-        darken_screen_line(x1, y, len1, level);
+        shade_screen_line(x1, y, len1, level);
 
         int x2 = inner->row[i].xe + inner_dx + outer_x;
         int len2 = outer->row[i + inner_dy].xe - inner->row[i].xe - inner_dx;
-        darken_screen_line(x2, y, len2, level);
+        shade_screen_line(x2, y, len2, level);
     }
 }

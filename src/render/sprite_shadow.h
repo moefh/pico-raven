@@ -2,7 +2,7 @@
 #define SPRITE_SHADOW_H_FILE
 
 #include <stdint.h>
-#include "game_data.h"
+#include "../game_data.h"
 
 #define SPRITE_SHADOW_NUM_FRAMES 8
 

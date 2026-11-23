@@ -1,9 +1,7 @@
 #ifndef SCREEN_H_FILE
 #define SCREEN_H_FILE
 
-#include "game.h"
-
-struct JOYSTICK;
+#include "../game.h"
 
 int screen_init(void);
 void screen_render(void);

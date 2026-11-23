@@ -16,13 +16,12 @@
 #include "bullet.h"
 #include "effect.h"
 #include "collision.h"
-#include "screen.h"
-#include "sprite_shadow.h"
-#include "draw_room.h"
 #include "savegame.h"
 #include "gamepad.h"
+#include "render/screen.h"
 #include "rooms/default.h"
 
+struct GAMEPAD_STATE gamepad_state;
 struct GAME_RUN_STATE game_state;
 
 static struct SAVEGAME tmp_savegame;
@@ -426,7 +425,8 @@ static void process_mod_event(uint8_t chan, uint8_t event)
 
 static void process_core_messages(void)
 {
-    bool got_joy = false;
+    uint32_t gamepad_last_state = gamepad_state.cur_state;
+    gamepad_state.num_updates = 0;
 
     union CORE_MSG msg;
     while (core0_msg_try_recv(&msg)) {
@@ -436,11 +436,9 @@ static void process_core_messages(void)
             break;
 
         case CORE0_MSG_TYPE_JOY_STATE:
-            game_state.joy_cur_state = msg.joy_state.cur;
-            if (! got_joy) {
-                game_state.joy_last_state = msg.joy_state.last;
-                got_joy = true;
-            }
+            gamepad_state.cur_state = msg.joy_state.cur;
+            gamepad_state.last_state = gamepad_last_state;
+            gamepad_state.num_updates++;
             break;
 
         default:
@@ -634,12 +632,20 @@ static void advance_room_transition(void)
 #define START_FADE_IN   (END_BLACKOUT+1)
 #define END_FADE_IN     (START_FADE_IN+FADE_IN_FRAMES)
 #define END_TRANSITION  (END_FADE_IN+1)
-    if (game_state.room_transition.frame == START_FADE_OUT) {
+    if (game_state.room_transition.frame <= START_FADE_OUT) {
         // render and capture exiting old room
         RUN_PERF(update_us);
         screen_render();
         screen_save_to_scratch(0);
-    } else if (game_state.room_transition.frame == START_FADE_IN) {
+    } else if (game_state.room_transition.frame <= END_FADE_OUT) {
+        // render fade out [2, 1]
+        RUN_PERF(update_us);
+        screen_fade_from_scratch(2 - (game_state.room_transition.frame-START_FADE_OUT) / (FADE_OUT_FRAMES/2));
+    } else if (game_state.room_transition.frame <= END_BLACKOUT) {
+        // render black screen [0]
+        RUN_PERF(update_us);
+        screen_fade_from_scratch(0);
+    } else if (game_state.room_transition.frame <= START_FADE_IN) {
         // render and capture entering new room
         load_room(game_state.room_transition.dst_room_id);
         place_player_at_door_transition();
@@ -647,18 +653,12 @@ static void advance_room_transition(void)
         RUN_PERF(update_us);
         screen_render();
         screen_save_to_scratch(1);
+    } else if (game_state.room_transition.frame <= END_FADE_IN) {
+        // render fade in [1, 2]
+        RUN_PERF(update_us);
+        screen_fade_from_scratch(1 + (game_state.room_transition.frame-START_FADE_IN) / (FADE_IN_FRAMES/2));
     } else {
         RUN_PERF(update_us);
-        if (game_state.room_transition.frame <= END_FADE_OUT) {
-            // fading out
-            screen_fade_from_scratch(2 - (game_state.room_transition.frame-START_FADE_OUT) / (FADE_OUT_FRAMES/2));
-        } else if (game_state.room_transition.frame <= END_BLACKOUT) {
-            // blacking out
-            screen_fade_from_scratch(0);
-        } else if (game_state.room_transition.frame <= END_FADE_IN) {
-            // fading in
-            screen_fade_from_scratch(1 + (game_state.room_transition.frame-START_FADE_IN) / (FADE_IN_FRAMES/2));
-        }
     }
 
     if (++game_state.room_transition.frame >= END_TRANSITION) {
@@ -684,12 +684,12 @@ void game_main_loop(void)
     while (true) {
         RUN_PERF_START();
 
-        // process core messages while waiting for joy update
+        // process core 1 messages
         process_core_messages();
         game_state_fps_count();
         game_state_blink_led();
 
-        // advance game
+        // advance game state
         if (game_state.room_transition.enabled) {
             advance_room_transition();
         } else {

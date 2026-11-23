@@ -1,9 +1,10 @@
 #ifndef DRAW_ROOM_H_FILE
 #define DRAW_ROOM_H_FILE
 
-#include "game_data.h"
-
 #define DRAW_ROOM_INFO_MAX_MAPS 16
+
+struct RAVEN_MAP;
+struct RAVEN_ROOM_PARALLAX;
 
 struct DRAW_ROOM_MAP_INFO {
     int tile_x_first;

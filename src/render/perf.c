@@ -1,8 +1,9 @@
 #include <string.h>
 
 #include "perf.h"
-#include "game.h"
-#include "gamepad.h"
+
+#include "../game.h"
+#include "../gamepad.h"
 
 #include "lib/vga_8bit.h"
 #include "lib/vga_image_8bit.h"
@@ -12,12 +13,13 @@
 
 #define PERF_IMAGE_W 128
 #define PERF_IMAGE_H 70  // 16666 >> 8 = 65 plus a few extra pixels
-#define PERF_COLOR_UPDATE   0b11111111
+#define PERF_COLOR_UPDATE   0b00111111
 #define PERF_COLOR_ROOM_BG  0b11111000
 #define PERF_COLOR_PLAYER   0b11000000
 #define PERF_COLOR_ROOM_FG  0b00000111
-#define PERF_COLOR_RENDER   0b11111111
+#define PERF_COLOR_RENDER   0b11011111
 #define PERF_COLOR_VSYNC    0b00111000
+#define PERF_COLOR_EMPTY    0b01011011
 
 static struct PERF_HISTORY {
     uint8_t image[PERF_IMAGE_W*PERF_IMAGE_H];
@@ -39,14 +41,14 @@ void perf_update_history(struct GAME_STATE_PERF *perf)
 {
     uint32_t x = perf_history.pos;
     uint32_t y = 0;
-    y = update_perf_history_counter(x, y, perf->update_us,   0b11111111);
-    y = update_perf_history_counter(x, y, perf->room_bg_us,  0b11111000);
-    y = update_perf_history_counter(x, y, perf->player_us,   0b11000000);
-    y = update_perf_history_counter(x, y, perf->room_fg_us,  0b00000111);
-    y = update_perf_history_counter(x, y, perf->render_us,   0b11111111);
-    y = update_perf_history_counter(x, y, perf->vsync_us,    0b00111000);
+    y = update_perf_history_counter(x, y, perf->update_us,   PERF_COLOR_UPDATE);
+    y = update_perf_history_counter(x, y, perf->room_bg_us,  PERF_COLOR_ROOM_BG);
+    y = update_perf_history_counter(x, y, perf->player_us,   PERF_COLOR_PLAYER);
+    y = update_perf_history_counter(x, y, perf->room_fg_us,  PERF_COLOR_ROOM_FG);
+    y = update_perf_history_counter(x, y, perf->render_us,   PERF_COLOR_RENDER);
+    y = update_perf_history_counter(x, y, perf->vsync_us,    PERF_COLOR_VSYNC);
     for (; y < PERF_IMAGE_H; y++) {
-        perf_history.image[x + (PERF_IMAGE_H-y-1)*PERF_IMAGE_W] = 0;
+        perf_history.image[x + (PERF_IMAGE_H-y-1)*PERF_IMAGE_W] = PERF_COLOR_EMPTY;
     }
     perf_history.pos = (perf_history.pos + 1) % PERF_IMAGE_W;
 }
@@ -82,13 +84,29 @@ static void draw_joy_buttons(int y)
     if (PAD_HELD(GAMEPAD_START)) { font_move(10+1*42, y+30); font_printf("START"); }
 }
 
+static void draw_player_collision(void)
+{
+    int sx = game_state.player.x - game_state.screen_x;
+    int sy = game_state.player.y - game_state.screen_y;
+    int w = game_state.player.char_anim.anim->collision.w;
+    int h = game_state.player.char_anim.anim->collision.h;
+    for (int x = 0; x < w; x++) {
+        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy][sx+x] = 0x38;
+        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+h-1][sx+x] = 0x38;
+    }
+    for (int y = 0; y < h; y++) {
+        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx] = 0x38;
+        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx+w-1] = 0x38;
+    }
+}
+
 void perf_draw_info(void)
 {
     font_align(FONT_ALIGN_LEFT);
     font_move(10, 10);
     font_printf("%d fps", game_state.fps_count);
 
-    draw_perf_history(180, 10);
+    draw_perf_history(vga_screen.width-PERF_IMAGE_W-10, 10);
 
     if (game_state.display.show_perf >= 2) {
         font_move(10, 20); font_printf("pos  %4ld,%-4ld\n", game_state.player.x, game_state.player.y);
@@ -96,6 +114,7 @@ void perf_draw_info(void)
         font_move(10, 40); font_printf("state %d\n", game_state.player.state);
         font_move(10, 50); font_printf("frame %d\n", game_state.player.char_anim.frame >> 8);
 
+        draw_player_collision();
         draw_joy_buttons(80);
 
         font_move(10, 160); font_printf("mod number: %d", game_state.mod.index);
@@ -113,14 +132,21 @@ void perf_draw_info(void)
     }
 
     if (game_state.display.show_perf >= 3) {
-        for (int y = 85; y < 152; y++) memset(vga_screen.lines8[y] + 210, 0, PERF_IMAGE_W - 30);
-        font_set_color(PERF_COLOR_VSYNC);    font_move(216,  90); font_printf("vsync    %5lu", game_state.perf.vsync_us);
-        font_set_color(PERF_COLOR_RENDER);   font_move(216, 100); font_printf("render   %5lu", game_state.perf.render_us);
-        font_set_color(PERF_COLOR_ROOM_FG);  font_move(216, 110); font_printf("room_fg  %5lu", game_state.perf.room_fg_us);
-        font_set_color(PERF_COLOR_PLAYER);   font_move(216, 120); font_printf("player   %5lu", game_state.perf.player_us);
-        font_set_color(PERF_COLOR_ROOM_BG);  font_move(216, 130); font_printf("room_bg  %5lu", game_state.perf.room_bg_us);
-        font_set_color(PERF_COLOR_UPDATE);   font_move(216, 140); font_printf("logic    %5lu", game_state.perf.update_us);
+        for (int y = 85; y < 152; y++) memset(vga_screen.lines8[y] + 212, 0, PERF_IMAGE_W - 30);
+        font_set_color(PERF_COLOR_VSYNC);    font_move(218,  90); font_printf("vsync    %5lu", game_state.perf.vsync_us);
+        font_set_color(PERF_COLOR_RENDER);   font_move(218, 100); font_printf("render   %5lu", game_state.perf.render_us);
+        font_set_color(PERF_COLOR_ROOM_FG);  font_move(218, 110); font_printf("room_fg  %5lu", game_state.perf.room_fg_us);
+        font_set_color(PERF_COLOR_PLAYER);   font_move(218, 120); font_printf("player   %5lu", game_state.perf.player_us);
+        font_set_color(PERF_COLOR_ROOM_BG);  font_move(218, 130); font_printf("room_bg  %5lu", game_state.perf.room_bg_us);
+        font_set_color(PERF_COLOR_UPDATE);   font_move(218, 140); font_printf("logic    %5lu", game_state.perf.update_us);
         font_set_color(0xff);
+
+        font_align(FONT_ALIGN_LEFT);
+        font_move(160, 160);
+        font_print("joy updates:");
+        font_move(160 + vga_font->w * (12 + gamepad_state.num_updates), 160);
+        font_printf("%d", gamepad_state.num_updates);
+
         font_move(160, 226); font_printf("free mem %ld/%ld", sysinfo_heap_free(), sysinfo_heap_total());
     }
 }

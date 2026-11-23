@@ -1,6 +1,7 @@
-
 #include "sprite_shadow.h"
-#include "game.h"
+
+#include "../game.h"
+
 #include "lib/vga_8bit.h"
 #include "lib/vga_image_8bit.h"
 

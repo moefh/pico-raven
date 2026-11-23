@@ -4,6 +4,7 @@
 #include "player.h"
 #include "collision.h"
 #include "gamepad.h"
+#include "render/sprite_shadow.h"
 
 #include "lib/mem.h"
 
@@ -23,6 +24,9 @@ static void update_animation(struct GAME_ANIMATION *anim, struct GAME_PLAYER *pl
     case PLAYER_STATE_FALL:   anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_FALL;   break;
     case PLAYER_STATE_FALL2:  anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_FALL2;  break;
     case PLAYER_STATE_CROUCH: anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_CROUCH; break;
+    case PLAYER_STATE_FLOAT:  anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_FLOAT;  break;
+    case PLAYER_STATE_AWAKEN: anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_AWAKEN; break;
+    case PLAYER_STATE_DEAD:   anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_DEAD;   break;
     }
     anim->loop = anim_loop + ((no_arms) ? PLAYER_NUM_STATES : 0);
     game_update_animation(anim, pl->x, pl->y, pl->direction);

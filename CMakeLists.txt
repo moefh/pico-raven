@@ -12,7 +12,6 @@ add_compile_options(-Wall -Wextra)
 
 add_executable(${PROJECT_NAME}
     src/main.c
-    src/screen.c
     src/game.c
     src/collision.c
     src/core_msg.c
@@ -23,10 +22,11 @@ add_executable(${PROJECT_NAME}
     src/enemy.c
     src/bullet.c
     src/effect.c
-    src/darkness.c
-    src/perf.c
-    src/draw_room.c
-    src/sprite_shadow.c
+    src/render/screen.c
+    src/render/darkness.c
+    src/render/perf.c
+    src/render/draw_room.c
+    src/render/sprite_shadow.c
     src/rooms/default.c
     src/rooms/west__buntown_gate.c
     lib/joy_wii_i2c.c

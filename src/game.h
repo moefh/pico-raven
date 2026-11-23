@@ -4,11 +4,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "game_data.h"
-#include "sprite_shadow.h"
+//#include "sprite_shadow.h"
 #include "enemy.h"
 #include "bullet.h"
 #include "effect.h"
-#include "darkness.h"
+#include "render/darkness.h"
 
 #define GAME_STATE_MAX_EFFECTS      32
 #define GAME_STATE_MAX_BULLETS      32
@@ -34,6 +34,9 @@ enum PLAYER_STATE {
     PLAYER_STATE_FALL,
     PLAYER_STATE_FALL2,
     PLAYER_STATE_CROUCH,
+    PLAYER_STATE_FLOAT,
+    PLAYER_STATE_AWAKEN,
+    PLAYER_STATE_DEAD,
     PLAYER_NUM_STATES,
 };
 
@@ -176,8 +179,6 @@ struct GAME_RUN_STATE {
 
     int fps_count;
     unsigned int frame_counter;
-    uint32_t joy_cur_state;
-    uint32_t joy_last_state;
 
     void (*update_room)(void);
 
@@ -222,7 +223,14 @@ struct GAME_RUN_STATE {
     uint32_t effect_bits[8];
 };
 
+struct GAMEPAD_STATE {
+    uint32_t cur_state;
+    uint32_t last_state;
+    int num_updates;
+};
+
 extern struct GAME_RUN_STATE game_state;
+extern struct GAMEPAD_STATE gamepad_state;
 
 #define RUN_PERF_START()         (game_state.perf.frame_start_us = time_us_32())
 #define RUN_PERF(name)           RUN_PERF_AT(name, time_us_32())
