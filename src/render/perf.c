@@ -91,12 +91,12 @@ static void draw_player_collision(void)
     int w = game_state.player.char_anim.anim->collision.w;
     int h = game_state.player.char_anim.anim->collision.h;
     for (int x = 0; x < w; x++) {
-        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy][sx+x] = 0x38;
-        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+h-1][sx+x] = 0x38;
+        vga_screen.lines8[GAME_HUD_HEIGHT+sy][sx+x] = 0x38;
+        vga_screen.lines8[GAME_HUD_HEIGHT+sy+h-1][sx+x] = 0x38;
     }
     for (int y = 0; y < h; y++) {
-        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx] = 0x38;
-        vga_screen.lines8[SCREEN_HEADER_HEIGHT+sy+y][sx+w-1] = 0x38;
+        vga_screen.lines8[GAME_HUD_HEIGHT+sy+y][sx] = 0x38;
+        vga_screen.lines8[GAME_HUD_HEIGHT+sy+y][sx+w-1] = 0x38;
     }
 }
 

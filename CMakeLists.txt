@@ -22,6 +22,8 @@ add_executable(${PROJECT_NAME}
     src/enemy.c
     src/bullet.c
     src/effect.c
+    src/darkness.c
+    src/cutscene.c
     src/render/screen.c
     src/render/darkness.c
     src/render/perf.c

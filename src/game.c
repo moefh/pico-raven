@@ -15,6 +15,7 @@
 #include "enemy.h"
 #include "bullet.h"
 #include "effect.h"
+#include "cutscene.h"
 #include "collision.h"
 #include "savegame.h"
 #include "gamepad.h"
@@ -36,11 +37,8 @@ static const struct SAVEGAME new_savegame = {
 
 void game_state_init(void)
 {
+    printf("init game\n");
     memset(&game_state, 0, sizeof(struct GAME_RUN_STATE));
-
-    darkness_load_circle(&game_state.darkness[0], 40);
-    darkness_load_circle(&game_state.darkness[1], 36);
-    darkness_load_circle(&game_state.darkness[2], 32);
 
     msg_set_master_volume(0x30);
     game_state.mod.index = RAVEN_MOD_ID_BWV_106;
@@ -117,7 +115,7 @@ static void screen_follow_player(void)
 {
     // TODO: add slack
     int32_t screen_width = vga_screen.width;
-    int32_t screen_height = vga_screen.height - SCREEN_HEADER_HEIGHT;
+    int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
     game_state.screen_x = game_state.player.x + game_state.player.char_anim.sprite->width/2 - screen_width/2;
     game_state.screen_y = game_state.player.y + game_state.player.char_anim.sprite->height/2 - screen_height/2;
     if (game_state.screen_x < 0) game_state.screen_x = 0;
@@ -198,6 +196,24 @@ static void load_room_tiles(const struct RAVEN_ROOM *room)
     }
 }
 
+static void activate_load_room_effects(void)
+{
+    const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
+    for (int tr_index = 0; tr_index < room->num_triggers; tr_index++) {
+        const struct RAVEN_ROOM_TRIGGER_INFO *tr = &room->triggers[tr_index];
+        if (tr->type == RAVEN_ROOM_TRIGGER_TYPE_ON_LOAD_ROOM &&
+            (tr->on_load_room.req_flag_id == 0xffff || game_state_has_flag(tr->on_load_room.req_flag_id)) &&
+            (tr->on_load_room.deny_flag_id == 0xffff || ! game_state_has_flag(tr->on_load_room.deny_flag_id))) {
+            if (tr->on_load_room.set_flag_id != 0xffff) {
+                game_state_set_flag(tr->on_load_room.set_flag_id);
+            }
+            if (tr->on_load_room.set_effect_id != 0xffff) {
+                game_state_activate_effect(tr->on_load_room.set_effect_id);
+            }
+        }
+    }
+}
+
 static void load_room(uint32_t room_id)
 {
     const struct RAVEN_ROOM *room = &raven_rooms[room_id];
@@ -224,6 +240,7 @@ static void load_room(uint32_t room_id)
     }
 
     screen_follow_player();
+    activate_load_room_effects();
 }
 
 static void apply_savegame(const struct SAVEGAME *savegame)
@@ -243,6 +260,7 @@ static void load_game(void)
     }
     game_state.display.load_success = (ret == 0);
     game_state.display.msg_load_frames_left = 180;
+    game_state.game_loaded = true;
 }
 
 static void save_game(void)
@@ -277,7 +295,7 @@ static void process_gamepad_input(void)
             game_state.display.show_perf = (game_state.display.show_perf + 1) % 4;
         }
         if (PAD_PRESSED(GAMEPAD_A)) {
-            game_state.player.darkness_enabled = ! game_state.player.darkness_enabled;
+            game_state.darkness.enabled = ! game_state.darkness.enabled;
         }
 
         if (PAD_PRESSED(GAMEPAD_START) && PAD_HELD(GAMEPAD_SELECT)) {
@@ -395,6 +413,7 @@ static void update_game_state(void)
     }
 
     // update room
+    darkness_update();
     check_room_triggers();
     const struct RAVEN_ROOM_TRIGGER_INFO *door = game_state_check_player_trigger(1<<RAVEN_ROOM_TRIGGER_TYPE_DOOR);
     if (door != NULL && (door->door.req_flag_id == 0xffff || game_state_has_flag(door->door.req_flag_id))) {
@@ -525,6 +544,17 @@ void game_state_activate_effect(uint32_t effect_id)
         case RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY:
             if (tr->remove_enemy.on_effect_id == effect_id) {
                 enemy_remove_id(tr->remove_enemy.enemy_id);
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE:
+            if (tr->play_cutscene.on_effect_id == effect_id &&
+                (tr->play_cutscene.req_flag_id == 0xffff || game_state_has_flag(tr->play_cutscene.req_flag_id)) &&
+                (tr->play_cutscene.deny_flag_id == 0xffff || ! game_state_has_flag(tr->play_cutscene.deny_flag_id))) {
+                game_state.cutscene.cutscene_index = tr->play_cutscene.cutscene_index;
+                game_state.cutscene.action_index = 0;
+                game_state.cutscene.action_frame = 0;
+                game_state.cutscene.enabled = true;
             }
             break;
 
@@ -669,16 +699,24 @@ static void advance_room_transition(void)
 
 static void advance_game_state(void)
 {
-    process_gamepad_input();
+    if (game_state.cutscene.enabled) {
+        cutscene_advance();
+    } else {
+        process_gamepad_input();
+    }
     update_game_state();
     RUN_PERF(update_us);
 
-    screen_render();
+    if (game_state.game_loaded) {
+        game_state.game_loaded = false;
+        vga_clear_screen(0);
+    } else {
+        screen_render();
+    }
 }
 
 void game_main_loop(void)
 {
-    game_state_init();
     apply_savegame(&new_savegame);
 
     while (true) {

@@ -167,6 +167,18 @@ struct RAVEN_PROP_FONT {
 
 #ifndef RAVEN_SKIP_STRUCTS_ROOM
 
+enum RAVEN_ROOM_ACTION_TYPE {
+   RAVEN_ROOM_ACTION_TYPE_UNKNOWN,
+   RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES,
+   RAVEN_ROOM_ACTION_TYPE_WAIT_PLAYER_ANIM_END,
+   RAVEN_ROOM_ACTION_TYPE_DISPEL_DARKNESS,
+   RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS,
+   RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS,
+   RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_STATE,
+   RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
+   RAVEN_ROOM_ACTION_TYPE_SET_HUD_ENABLED,
+};
+
 enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_UNKNOWN,
    RAVEN_ROOM_TRIGGER_TYPE_DOOR,
@@ -179,17 +191,66 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES,
    RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP,
+   RAVEN_ROOM_TRIGGER_TYPE_ON_LOAD_ROOM,
 };
 
 struct RAVEN_ROOM_MAP_INFO {
     uint16_t x;
     uint16_t y;
     uint16_t map_index; // raven_maps[]
+};
+
+struct RAVEN_ROOM_CUTSCENE_ACTION {
+    uint16_t type; // enum RAVEN_ROOM_ACTION_TYPE
+    union {
+        struct {
+            uint16_t data0;
+            uint16_t data1;
+            uint16_t data2;
+            uint16_t data3;
+            uint16_t data4;
+            uint16_t data5;
+        } any;
+        struct {
+            uint8_t num_frames;
+        } wait_frames;
+        struct {
+        } wait_player_anim_end;
+        struct {
+            uint16_t speed;
+        } dispel_darkness;
+        struct {
+            uint16_t radius;
+            uint8_t fall_off;
+            int8_t off_x;
+            int8_t off_y;
+        } set_player_darkness;
+        struct {
+            int8_t off_x;
+            int8_t off_y;
+            uint16_t speed;
+        } move_player_darkness;
+        struct {
+            uint8_t state;
+        } set_player_state;
+        struct {
+            uint16_t set_effect_id;
+        } activate_effect;
+        struct {
+            uint16_t enabled;
+        } set_hud_enabled;
+    };
+};
+
+struct RAVEN_ROOM_CUTSCENE {
+    uint16_t num_actions;
+    const struct RAVEN_ROOM_CUTSCENE_ACTION *actions;
 };
 
 struct RAVEN_ROOM_TRIGGER_INFO {
@@ -205,6 +266,8 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t data3;
             uint16_t data4;
             uint16_t data5;
+            uint16_t data6;
+            uint16_t data7;
         } any;
         struct {
             uint8_t direction;
@@ -264,6 +327,12 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t set_flag_id;
         } play_animation;
         struct {
+            uint16_t cutscene_index;
+            uint16_t on_effect_id;
+            uint16_t req_flag_id;
+            uint16_t deny_flag_id;
+        } play_cutscene;
+        struct {
             uint16_t sfx_index;  // raven_sfxs[]
             uint16_t sfx_id;
             uint16_t volume;
@@ -289,6 +358,12 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t respawn_delay;
             uint16_t sfx_index;  // raven_sfxs[]
         } get_pickup;
+        struct {
+            uint16_t set_effect_id;
+            uint16_t set_flag_id;
+            uint16_t req_flag_id;
+            uint16_t deny_flag_id;
+        } on_load_room;
     };
 };
 
@@ -302,8 +377,10 @@ struct RAVEN_ROOM_PARALLAX {
 struct RAVEN_ROOM {
     uint16_t num_maps;
     uint16_t num_triggers;
+    uint16_t num_cutscenes;
     const struct RAVEN_ROOM_MAP_INFO *maps;
     const struct RAVEN_ROOM_TRIGGER_INFO *triggers;
+    const struct RAVEN_ROOM_CUTSCENE *cutscenes;
     struct RAVEN_ROOM_PARALLAX parallax;
 };
 

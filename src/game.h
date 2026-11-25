@@ -4,18 +4,18 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "game_data.h"
-//#include "sprite_shadow.h"
 #include "enemy.h"
 #include "bullet.h"
 #include "effect.h"
-#include "render/darkness.h"
+#include "darkness.h"
 
 #define GAME_STATE_MAX_EFFECTS      32
 #define GAME_STATE_MAX_BULLETS      32
 #define GAME_STATE_MAX_ENEMIES      32
 #define GAME_STATE_MAX_ROOM_PICKUPS 32
 
-#define SCREEN_HEADER_HEIGHT 32
+#define GAME_DARKNESS_MAX_ROWS 256
+#define GAME_HUD_HEIGHT        32
 
 #define DX_ACCEL          ((int32_t) 0x0e0)
 #define DX_FLOOR_FRICTION ((int32_t) 0x0a0)
@@ -67,7 +67,6 @@ struct GAME_PLAYER {
     uint8_t weapon_index;
     uint8_t shoot_now;
     uint8_t shadow_enabled;
-    uint8_t darkness_enabled;
     uint32_t last_shot_frame;
     struct GAME_ANIMATION char_anim;
     struct GAME_ANIMATION weapon_anim;
@@ -169,6 +168,41 @@ struct GAME_PROMPT {
     const char *text;
 };
 
+struct GAME_CUTSCENE {
+    bool enabled;
+    uint16_t cutscene_index;
+    uint16_t action_index;
+    uint16_t action_frame;
+};
+
+struct GAME_DARKNESS_SHAPE {
+    int num_rows;
+    struct {
+        int16_t xs;
+        int16_t xe;
+    } row[GAME_DARKNESS_MAX_ROWS];
+};
+
+struct GAME_DARKNESS {
+    bool enabled;
+    uint32_t radius;    // 24.8 fixpoint
+    int16_t offset_x;   // 8.8 fixpoint
+    int16_t offset_y;   // 8.8 fixpoint
+    uint16_t fall_off;
+    struct GAME_DARKNESS_SHAPE shape[3];
+};
+
+struct GAME_DARKNESS_CONTROL {
+    bool enabled;
+
+    int32_t delta_radius;      // 24.8 fixpoint
+    uint32_t target_radius;    // 24.8 fixpoint
+    int16_t delta_offset_x;    // 8.8 fixpoint
+    int16_t delta_offset_y;    // 8.8 fixpoint
+    int16_t target_offset_x;   // 8.8 fixpoint
+    int16_t target_offset_y;   // 8.8 fixpoint
+};
+
 struct GAME_RUN_STATE {
     struct GAME_STATE_LED led;
     struct GAME_STATE_PERF perf;
@@ -176,6 +210,10 @@ struct GAME_RUN_STATE {
 
     struct GAME_STATE_ROOM_TRANSITION room_transition;
     struct GAME_STATE_MOD mod;
+
+    struct GAME_CUTSCENE cutscene;
+    struct GAME_DARKNESS darkness;
+    struct GAME_DARKNESS_CONTROL darkness_control;
 
     int fps_count;
     unsigned int frame_counter;
@@ -188,6 +226,9 @@ struct GAME_RUN_STATE {
     int32_t screen_x;
     int32_t screen_y;
 
+    bool game_loaded; // game loaded this frame; don't render
+    bool hud_disabled;
+
     bool has_bb;
     int32_t room_tiles_w;
     int32_t room_tiles_h;
@@ -199,7 +240,6 @@ struct GAME_RUN_STATE {
 
     uint32_t enemy_collision_bits[GAME_STATE_MAX_ENEMIES];
     struct GAME_PROMPT prompt;
-    struct DARKNESS darkness[3];
 
     struct GAME_PLAYER player;
     struct GAME_PLAYER_CONTROL player_control;

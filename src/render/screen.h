@@ -1,5 +1,5 @@
-#ifndef SCREEN_H_FILE
-#define SCREEN_H_FILE
+#ifndef RENDER_SCREEN_H_FILE
+#define RENDER_SCREEN_H_FILE
 
 #include "../game.h"
 
@@ -9,4 +9,4 @@ void screen_render(void);
 void screen_save_to_scratch(int clear_after);
 void screen_fade_from_scratch(int level);
 
-#endif /* SCREEN_H_FILE */
+#endif /* RENDER_SCREEN_H_FILE */

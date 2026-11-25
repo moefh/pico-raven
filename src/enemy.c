@@ -219,7 +219,7 @@ static void update_chiller(int enemy_index)
         if (is_at_animation_end(enemy)) {
             set_state(enemy, CHILLER_STATE_LOOK);
         }
-    break;
+        break;
 
     case CHILLER_STATE_LOOK:
         if (is_at_animation_end(enemy)) {
@@ -434,7 +434,7 @@ static void update_enemy(int enemy_index)
 
     if (enemy->health != 0xffff &&
         enemy->y > game_state.screen_y - 64 &&
-        enemy->y < game_state.screen_y + vga_screen.height - SCREEN_HEADER_HEIGHT + 64) {
+        enemy->y < game_state.screen_y + vga_screen.height - GAME_HUD_HEIGHT + 64) {
         int x_start = enemy->x >> 12;
         int x_end = (enemy->x + enemy->anim.anim->collision.w) >> 12;
         if (x_start < 0) x_start = 0; else if (x_start >= 32) x_start = 31;

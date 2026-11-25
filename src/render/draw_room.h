@@ -1,5 +1,5 @@
-#ifndef DRAW_ROOM_H_FILE
-#define DRAW_ROOM_H_FILE
+#ifndef RENDER_DRAW_ROOM_H_FILE
+#define RENDER_DRAW_ROOM_H_FILE
 
 #define DRAW_ROOM_INFO_MAX_MAPS 16
 
@@ -49,4 +49,4 @@ struct DRAW_ROOM_INFO *draw_room_init_frame(struct MEM_ARENA *mem);
 void draw_room_bg(struct DRAW_ROOM_INFO *info);
 void draw_room_fg(struct DRAW_ROOM_INFO *info);
 
-#endif /* DRAW_ROOM_H_FILE */
+#endif /* RENDER_DRAW_ROOM_H_FILE */

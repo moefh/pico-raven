@@ -79,7 +79,6 @@ void player_init(void)
     pl->weapon_index = 0xff;
     pl->shoot_now = 0;
     pl->shadow_enabled = 0;
-    pl->darkness_enabled = 0;
     pl->last_shot_frame = 0;
 
     pl->char_anim.frame = 0;
@@ -189,7 +188,6 @@ void player_control_update(void)
             set_state(pl, PLAYER_STATE_WALK);
         } else if (pl->state == PLAYER_STATE_WALK && ! PAD_HELD(GAMEPAD_RIGHT|GAMEPAD_LEFT)) {
             set_state(pl, PLAYER_STATE_STAND);
-            //pl->char_anim.loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_STAND; // TODO: is this needed?
         }
         if (plc->dx != 0) {
             if (plc->dx > 0) {

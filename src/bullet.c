@@ -62,7 +62,7 @@ void bullet_update_all(void)
 
         // check collision with enemies
         if ((bullet->y>>8) > game_state.screen_y - 64 &&
-            (bullet->y>>8) < game_state.screen_y + vga_screen.height - SCREEN_HEADER_HEIGHT + 64) {
+            (bullet->y>>8) < game_state.screen_y + vga_screen.height - GAME_HUD_HEIGHT + 64) {
             int x_start = bullet->x >> (8 + 12);
             int x_end = (bullet->x + bullet->anim.anim->collision.w) >> (8 + 12);
             if (x_start < 0) x_start = 0; else if (x_start >= 32) x_start = 31;

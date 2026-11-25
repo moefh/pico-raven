@@ -1,20 +1,10 @@
-#ifndef DARKNESS_H_FILE
-#define DARKNESS_H_FILE
+#ifndef RENDER_DARKNESS_H_FILE
+#define RENDER_DARKNESS_H_FILE
 
-#include <stdint.h>
+struct GAME_DARKNESS_SHAPE;
 
-#define DARKNESS_MAX_ROWS 256
+void darkness_black_outside(struct GAME_DARKNESS_SHAPE *shape, int x, int y, uint8_t color);
+void darkness_shade_between(struct GAME_DARKNESS_SHAPE *inner, struct GAME_DARKNESS_SHAPE *outer,
+                            int x, int y, int inner_dx, int inner_dy, int level);
 
-struct DARKNESS {
-    int num_rows;
-    struct {
-        int16_t xs;
-        int16_t xe;
-    } row[DARKNESS_MAX_ROWS];
-};
-
-void darkness_load_circle(struct DARKNESS *dark, int radius);
-void darkness_black_outside(struct DARKNESS *dark, int x, int y, uint8_t color);
-void darkness_shade_between(struct DARKNESS *inner, struct DARKNESS *outer, int x, int y, int inner_dx, int inner_dy, int level);
-
-#endif /* DARKNESS_H_FILE */
+#endif /* RENDER_DARKNESS_H_FILE */

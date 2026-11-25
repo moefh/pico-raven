@@ -1,0 +1,94 @@
+#include "cutscene.h"
+#include "game.h"
+
+static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
+{
+    switch (action->type) {
+    case RAVEN_ROOM_ACTION_TYPE_UNKNOWN:
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES:
+        return game_state.cutscene.action_frame++ >= action->wait_frames.num_frames;
+
+    case RAVEN_ROOM_ACTION_TYPE_WAIT_PLAYER_ANIM_END:
+        {
+            const struct GAME_ANIMATION *anim = &game_state.player.char_anim;
+            const struct RAVEN_SPRITE_ANIMATION_LOOP *loop = &anim->anim->loops[anim->loop];
+            return (((anim->frame + loop->frame_adv + 1) >> 8) >= loop->length);
+        }
+
+    case RAVEN_ROOM_ACTION_TYPE_DISPEL_DARKNESS:
+        game_state.darkness_control.target_radius = 320<<8;
+        game_state.darkness_control.delta_radius = action->dispel_darkness.speed;
+        if (! game_state.darkness_control.enabled) {
+            game_state.darkness_control.delta_offset_x = 0;
+            game_state.darkness_control.delta_offset_y = 0;
+        }
+        game_state.darkness_control.enabled = true;
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS:
+        {
+            uint8_t off_x = action->set_player_darkness.off_x;
+            uint8_t off_y = action->set_player_darkness.off_y;
+            uint8_t fall_off = action->set_player_darkness.fall_off;
+            uint16_t radius = action->set_player_darkness.radius;
+            darkness_load_circle(radius, fall_off, off_x, off_y);
+            game_state.darkness.enabled = true;
+        }
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS:
+        {
+            int8_t off_x = action->move_player_darkness.off_x << 8;
+            int8_t off_y = action->move_player_darkness.off_y << 8;
+            game_state.darkness_control.target_offset_x = off_x;
+            game_state.darkness_control.target_offset_y = off_y;
+
+            uint16_t speed = action->move_player_darkness.speed;
+            int dx = off_x - game_state.darkness.offset_x;
+            int dy = off_y - game_state.darkness.offset_y;
+            game_state.darkness_control.delta_offset_x = (dx < 0) ? -speed : (dx > 0) ? speed : 0;
+            game_state.darkness_control.delta_offset_y = (dy < 0) ? -speed : (dy > 0) ? speed : 0;
+
+            if (! game_state.darkness_control.enabled) {
+                game_state.darkness_control.delta_radius = 0;
+            }
+            game_state.darkness_control.enabled = true;
+        }
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_STATE:
+        game_state.player.state = action->set_player_state.state;
+        game_state.player.char_anim.frame = 0;
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT:
+        game_state_activate_effect(action->activate_effect.set_effect_id);
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_SET_HUD_ENABLED:
+        game_state.hud_disabled = ! action->set_hud_enabled.enabled;
+        return true;
+    }
+
+    return true;
+}
+
+void cutscene_advance(void)
+{
+    const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
+    const struct RAVEN_ROOM_CUTSCENE *cutscene = &room->cutscenes[game_state.cutscene.cutscene_index];
+    while (game_state.cutscene.enabled) {
+        if (game_state.cutscene.action_index >= cutscene->num_actions) {
+            game_state.hud_disabled = false;
+            game_state.cutscene.enabled = false;
+            return;
+        }
+        if (! run_action(&cutscene->actions[game_state.cutscene.action_index])) {
+            return;
+        }
+        game_state.cutscene.action_index++;
+        game_state.cutscene.action_frame = 0;
+    }
+}

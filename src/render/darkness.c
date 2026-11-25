@@ -1,62 +1,29 @@
 #include <string.h>
 
-#include "darkness.h"
-
+#include "../darkness.h"
 #include "../game.h"
 
 #include "lib/vga_8bit.h"
 
-void darkness_load_circle(struct DARKNESS *dark, int radius)
+void darkness_black_outside(struct GAME_DARKNESS_SHAPE *shape, int x, int y, uint8_t color)
 {
-    int center = (radius <= DARKNESS_MAX_ROWS/2-1) ? radius : DARKNESS_MAX_ROWS/2-1;
-    int x = radius;
-    int y = 0;
-    int t1 = radius / 16;
+    int shape_x = x - game_state.screen_x - shape->num_rows/2;
+    int shape_y = y - game_state.screen_y + vga_image_screen.y_min - shape->num_rows/2;
 
-    while (x >= y) {
-        if (y <= center) {
-            dark->row[center - y].xs = center - x;
-            dark->row[center - y].xe = center + x;
-            dark->row[center + y].xs = center - x;
-            dark->row[center + y].xe = center + x;
-        }
-        if (x <= center) {
-            dark->row[center - x].xs = center - y;
-            dark->row[center - x].xe = center + y;
-            dark->row[center + x].xs = center - y;
-            dark->row[center + x].xe = center + y;
-        }
-
-        y++;
-        t1 += y;
-        int t2 = t1 - x;
-        if (t2 >= 0) {
-            t1 = t2;
-            x--;
-        }
+    if (shape_y > GAME_HUD_HEIGHT) {
+        memset(vga_screen.lines[GAME_HUD_HEIGHT], color, vga_screen.width*(shape_y - GAME_HUD_HEIGHT));
     }
-    dark->num_rows = center * 2 + 1;
-}
-
-void darkness_black_outside(struct DARKNESS *dark, int x, int y, uint8_t color)
-{
-    int dark_x = x - game_state.screen_x - dark->num_rows/2;
-    int dark_y = y - game_state.screen_y + vga_image_screen.y_min - dark->num_rows/2;
-
-    if (dark_y > SCREEN_HEADER_HEIGHT) {
-        memset(vga_screen.lines[SCREEN_HEADER_HEIGHT], color, vga_screen.width*(dark_y - SCREEN_HEADER_HEIGHT));
-    }
-    if (dark_y + dark->num_rows < vga_screen.height) {
-        memset(vga_screen.lines[dark_y + dark->num_rows],
+    if (shape_y + shape->num_rows < vga_screen.height) {
+        memset(vga_screen.lines[shape_y + shape->num_rows],
                color,
-               vga_screen.width*(vga_screen.height - (dark_y + dark->num_rows)));
+               vga_screen.width*(vga_screen.height - (shape_y + shape->num_rows)));
     }
-    for (int y = 0; y < dark->num_rows; y++) {
-        if (y + dark_y < SCREEN_HEADER_HEIGHT || y + dark_y >= vga_screen.height) continue;
-        int xs = dark->row[y].xs + dark_x;
-        int xe = dark->row[y].xe + dark_x;
-        if (xs > 0) memset(vga_screen.lines8[y + dark_y], color, xs);
-        if (xe < vga_screen.width) memset(vga_screen.lines8[y + dark_y] + xe, color, vga_screen.width - xe);
+    for (int y = 0; y < shape->num_rows; y++) {
+        if (y + shape_y < GAME_HUD_HEIGHT || y + shape_y >= vga_screen.height) continue;
+        int xs = shape->row[y].xs + shape_x;
+        int xe = shape->row[y].xe + shape_x;
+        if (xs > 0) memset(vga_screen.lines8[y + shape_y], color, xs);
+        if (xe < vga_screen.width) memset(vga_screen.lines8[y + shape_y] + xe, color, vga_screen.width - xe);
     }
 }
 
@@ -76,28 +43,29 @@ static void shade_screen_line(int x, int y, int len, int level)
     }
 }
 
-void darkness_shade_between(struct DARKNESS *outer, struct DARKNESS *inner, int x, int y, int inner_dx, int inner_dy, int level)
+void darkness_shade_between(struct GAME_DARKNESS_SHAPE *outer, struct GAME_DARKNESS_SHAPE *inner,
+                            int x, int y, int inner_dx, int inner_dy, int level)
 {
     int outer_x = x - game_state.screen_x - outer->num_rows/2;
     int outer_y = y - game_state.screen_y + vga_image_screen.y_min - outer->num_rows/2;
 
     for (int i = 0; i < inner_dy; i++) {
         int y = outer_y + i;
-        if (y < SCREEN_HEADER_HEIGHT || y >= vga_screen.height) continue;
+        if (y < GAME_HUD_HEIGHT || y >= vga_screen.height) continue;
         int x = outer->row[i].xs + outer_x;
         int len = outer->row[i].xe - outer->row[i].xs;
         shade_screen_line(x, y, len, level);
     }
     for (int i = inner->num_rows + inner_dy; i < outer->num_rows; i++) {
         int y = outer_y + i;
-        if (y < SCREEN_HEADER_HEIGHT || y >= vga_screen.height) continue;
+        if (y < GAME_HUD_HEIGHT || y >= vga_screen.height) continue;
         int x = outer->row[i].xs + outer_x;
         int len = outer->row[i].xe - outer->row[i].xs;
         shade_screen_line(x, y, len, level);
     }
     for (int i = 0; i < inner->num_rows; i++) {
         int y = outer_y + inner_dx + i;
-        if (y < SCREEN_HEADER_HEIGHT || y >= vga_screen.height) continue;
+        if (y < GAME_HUD_HEIGHT || y >= vga_screen.height) continue;
 
         int x1 = outer->row[i + inner_dy].xs + outer_x;
         int len1 = inner->row[i].xs + inner_dx - outer->row[i + inner_dy].xs;

@@ -223,12 +223,16 @@ static void draw_room(void)
 
     draw_room_fg(info);
 
-    if (game_state.player.darkness_enabled) {
-        int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2;
-        int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + 4;
-        darkness_shade_between(&game_state.darkness[1], &game_state.darkness[2], x, y, 4, 4, 2);
-        darkness_shade_between(&game_state.darkness[0], &game_state.darkness[1], x, y, 4, 4, 1);
-        darkness_black_outside(&game_state.darkness[0], x, y, 0x00);
+    if (game_state.darkness.enabled) {
+        int offset_x = (game_state.player.direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
+        int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2 + (offset_x>>8);
+        int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+        if (game_state.darkness.fall_off) {
+            int f = game_state.darkness.fall_off;
+            darkness_shade_between(&game_state.darkness.shape[1], &game_state.darkness.shape[2], x, y, f, f, 2);
+            darkness_shade_between(&game_state.darkness.shape[0], &game_state.darkness.shape[1], x, y, f, f, 1);
+        }
+        darkness_black_outside(&game_state.darkness.shape[0], x, y, 0x00);
     }
 
     draw_effects();
@@ -236,17 +240,19 @@ static void draw_room(void)
     RUN_PERF(room_fg_us);
 }
 
-static void draw_header(void)
+static void draw_hud(void)
 {
-    memset(vga_screen.framebuffer, 0, vga_screen.width * SCREEN_HEADER_HEIGHT);
+    memset(vga_screen.framebuffer, 0, vga_screen.width * GAME_HUD_HEIGHT);
 
-    const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__ENERGY];
-    vga_image_draw_frame(energy, 0, 64, 0, 0);
+    if (! game_state.hud_disabled) {
+        const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__ENERGY];
+        vga_image_draw_frame(energy, 0, 64, 0, 0);
 
-    const struct RAVEN_IMAGE *explosive = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__EXPLOSIVE];
-    vga_image_draw_frame(explosive, 0, vga_screen.width - explosive->width - 4, 16, 0);
-    font_move(vga_screen.width - explosive->width - 4 - 2*vga_font->w - 1, 20);
-    font_printf("%2d", 3);
+        const struct RAVEN_IMAGE *explosive = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__EXPLOSIVE];
+        vga_image_draw_frame(explosive, 0, vga_screen.width - explosive->width - 4, 16, 0);
+        font_move(vga_screen.width - explosive->width - 4 - 2*vga_font->w - 1, 20);
+        font_printf("%2d", 3);
+    }
 }
 
 void screen_render(void)
@@ -255,8 +261,8 @@ void screen_render(void)
     //vga_clear_screen(0);
 
     vga_image_screen.y_min = 0;
-    draw_header();
-    vga_image_screen.y_min = SCREEN_HEADER_HEIGHT;
+    draw_hud();
+    vga_image_screen.y_min = GAME_HUD_HEIGHT;
     draw_room();
     vga_image_screen.y_min = 0;
 
