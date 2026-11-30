@@ -40,8 +40,8 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
 
     case RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS:
         {
-            int8_t off_x = action->move_player_darkness.off_x << 8;
-            int8_t off_y = action->move_player_darkness.off_y << 8;
+            int16_t off_x = action->move_player_darkness.off_x << 8;
+            int16_t off_y = action->move_player_darkness.off_y << 8;
             game_state.darkness_control.target_offset_x = off_x;
             game_state.darkness_control.target_offset_y = off_y;
 
@@ -53,6 +53,23 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
 
             if (! game_state.darkness_control.enabled) {
                 game_state.darkness_control.delta_radius = 0;
+            }
+            game_state.darkness_control.enabled = true;
+        }
+        return true;
+
+    case RAVEN_ROOM_ACTION_TYPE_RESIZE_PLAYER_DARKNESS:
+        {
+            int32_t radius = action->resize_player_darkness.radius << 8;
+            game_state.darkness_control.target_radius = radius;
+
+            int32_t speed = action->resize_player_darkness.speed;
+            int dr = radius - game_state.darkness.radius;
+            game_state.darkness_control.delta_radius = (dr < 0) ? -speed : (dr > 0) ? speed : 0;
+
+            if (! game_state.darkness_control.enabled) {
+                game_state.darkness_control.delta_offset_x = 0;
+                game_state.darkness_control.delta_offset_y = 0;
             }
             game_state.darkness_control.enabled = true;
         }

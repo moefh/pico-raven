@@ -174,6 +174,7 @@ enum RAVEN_ROOM_ACTION_TYPE {
    RAVEN_ROOM_ACTION_TYPE_DISPEL_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS,
+   RAVEN_ROOM_ACTION_TYPE_RESIZE_PLAYER_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_STATE,
    RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
    RAVEN_ROOM_ACTION_TYPE_SET_HUD_ENABLED,
@@ -191,6 +192,7 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES,
    RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_STOP_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX,
@@ -236,6 +238,10 @@ struct RAVEN_ROOM_CUTSCENE_ACTION {
             int8_t off_y;
             uint16_t speed;
         } move_player_darkness;
+        struct {
+            int16_t radius;
+            uint16_t speed;
+        } resize_player_darkness;
         struct {
             uint8_t state;
         } set_player_state;
@@ -322,10 +328,17 @@ struct RAVEN_ROOM_TRIGGER_INFO {
         } remove_enemy;
         struct {
             uint16_t anim_index;  // raven_sprite_animations[]
+            uint16_t anim_num;
+            uint8_t direction;
+            uint8_t layer;
             uint16_t on_effect_id;
             uint16_t set_effect_id;
             uint16_t set_flag_id;
         } play_animation;
+        struct {
+            uint16_t anim_num;
+            uint16_t on_effect_id;
+        } stop_animation;
         struct {
             uint16_t cutscene_index;
             uint16_t on_effect_id;
