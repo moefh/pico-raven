@@ -45,7 +45,7 @@ int screen_init(void)
     }
     mem_init(&draw_frame_arena, scratch, scratch_size);
 
-    font_set_font(&raven_fonts[RAVEN_FONT_ID_6X8]);
+    font_set_font(&raven_fonts[RAVEN_FONT_ID_6X8__NORMAL]);
     font_set_color(0xff);
 
     return 0;
@@ -103,10 +103,11 @@ static void draw_bullets(void)
     }
 }
 
-static void draw_effects(void)
+static void draw_effects(int layer)
 {
     for (int i = 0; i < game_state.num_effects; i++) {
         struct GAME_EFFECT *effect = &game_state.effects[i];
+        if (effect->layer != layer) continue;
         vga_image_draw_frame(effect->anim.sprite,
                              effect->anim.sprite_frame,
                              effect->anim.sprite_x - game_state.screen_x,
@@ -213,6 +214,7 @@ static void draw_room(void)
     draw_room_bg(info);
     RUN_PERF(room_bg_us);
 
+    draw_effects(EFFECT_LAYER_BG);
     draw_bullets();
     draw_room_items(room);
     draw_player();
@@ -222,6 +224,7 @@ static void draw_room(void)
     RUN_PERF(enemies_us);
 
     draw_room_fg(info);
+    draw_effects(EFFECT_LAYER_FG);
 
     if (game_state.darkness.enabled) {
         int offset_x = (game_state.player.direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
@@ -235,7 +238,7 @@ static void draw_room(void)
         darkness_black_outside(&game_state.darkness.shape[0], x, y, 0x00);
     }
 
-    draw_effects();
+    draw_effects(EFFECT_LAYER_DARK);
     draw_texts();
     RUN_PERF(room_fg_us);
 }

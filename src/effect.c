@@ -14,7 +14,8 @@ static struct GAME_EFFECT *effect_spawn(void)
     return &game_state.effects[effect_index];
 }
 
-void effect_spawn_animation(int x, int y, uint16_t set_effect_id, uint16_t set_flag_id,
+void effect_spawn_animation(int x, int y, int direction, int layer,
+                            uint16_t set_effect_id, uint16_t set_flag_id,
                             const struct RAVEN_SPRITE_ANIMATION *anim)
 {
     struct GAME_EFFECT *effect = effect_spawn();
@@ -22,7 +23,8 @@ void effect_spawn_animation(int x, int y, uint16_t set_effect_id, uint16_t set_f
 
     effect->x = x;
     effect->y = y;
-    effect->direction = RAVEN_DIR_RIGHT;
+    effect->direction = direction;
+    effect->layer = layer;
     effect->set_effect_id = set_effect_id;
     effect->set_flag_id = set_flag_id;
     effect->anim.anim = anim;
@@ -43,6 +45,7 @@ void effect_spawn_for_weapon(int x, int y, int direction, int weapon_index)
     effect->x = x - hit_anim->collision.w / 2;
     effect->y = y - hit_anim->collision.h / 2;
     effect->direction = direction;
+    effect->layer = EFFECT_LAYER_DARK;
     effect->set_effect_id = 0xffff;
     effect->set_flag_id = 0xffff;
     effect->anim.anim = hit_anim;

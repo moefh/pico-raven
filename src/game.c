@@ -27,7 +27,8 @@ struct GAME_RUN_STATE game_state;
 
 static struct SAVEGAME tmp_savegame;
 static const struct SAVEGAME new_savegame = {
-    .room_id = RAVEN_ROOM_ID_WEST__LAB,
+    //.room_id = RAVEN_ROOM_ID_WEST__LAB,
+    .room_id = RAVEN_ROOM_ID_TEST__ENEMY,
     .player_char_id = RAVEN_PLAYER_CHAR_ID_BUNNETTE,
     .player_suit_index = 0,
     .upgrades = 0,
@@ -561,7 +562,8 @@ void game_state_activate_effect(uint32_t effect_id)
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION:
             if (tr->play_animation.on_effect_id == effect_id) {
                 const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_animation.anim_index];
-                effect_spawn_animation(tr->x, tr->y, tr->play_animation.set_effect_id, tr->play_animation.set_flag_id, anim);
+                effect_spawn_animation(tr->x, tr->y, tr->play_animation.direction, tr->play_animation.layer,
+                                       tr->play_animation.set_effect_id, tr->play_animation.set_flag_id, anim);
             }
             break;
 

@@ -13,6 +13,7 @@ enum ENEMY_TYPE {
     ENEMY_TYPE_CHILLER,
     ENEMY_TYPE_HOPPER,
     ENEMY_TYPE_FLOATER,
+    ENEMY_TYPE_WALL_CLIMBER,
 };
 
 enum WALKER_STATE {
@@ -40,9 +41,20 @@ enum FLOATER_STATE {
     FLOATER_STATE_FLOAT,
 };
 
+enum WALL_CLIMBER_STATE {
+    WALL_CLIMBER_STATE_WALK,
+    WALL_CLIMBER_STATE_LOOK,
+    WALL_CLIMBER_STATE_BLINK,
+    WALL_CLIMBER_STATE_CLIMB_UP,
+    WALL_CLIMBER_STATE_CLIMB_DOWN,
+    WALL_CLIMBER_STATE_FALL,
+};
+
 enum ENEMY_ANIM_LOOP {
     ENEMY_ANIM_LOOP_STAND,
     ENEMY_ANIM_LOOP_RUN,
+    ENEMY_ANIM_LOOP_CLIMB_UP,
+    ENEMY_ANIM_LOOP_CLIMB_DOWN,
     ENEMY_ANIM_LOOP_JUMP,
     ENEMY_ANIM_LOOP_FALL,
     ENEMY_ANIM_LOOP_LOOK,
@@ -52,6 +64,19 @@ enum ENEMY_ANIM_LOOP {
     ENEMY_ANIM_LOOP_EXPLODE,
     ENEMY_ANIM_LOOP_FLOAT,
     ENEMY_ANIM_LOOP_DIE,
+};
+
+enum H_WALK_RESULT {
+    H_WALK_RESULT_FREE,
+    H_WALK_RESULT_FALL,
+    H_WALK_RESULT_UP_RAMP,
+    H_WALK_RESULT_BUMP,
+};
+
+enum V_WALK_RESULT {
+    V_WALK_RESULT_FREE,
+    V_WALK_RESULT_FALL,
+    V_WALK_RESULT_BUMP,
 };
 
 static int is_at_animation_end(struct GAME_ENEMY *enemy)
@@ -94,7 +119,39 @@ static int fall(int enemy_index)
     return flags;
 }
 
-static int walk_but_turn_on_bump_or_edge(int enemy_index)
+static int try_v_walk(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
+
+    // check if we're stuck to a wall
+    struct COLLISION_RECT check_wall_rect = {
+        .x = enemy->x - ((enemy->direction == RAVEN_DIR_RIGHT) ? 1 : -1),
+        .y = enemy->y,
+        .w = enemy->anim.anim->collision.w,
+        .h = enemy->anim.anim->collision.h,
+    };
+    if (collision_move(&check_wall_rect, 0, 1) == 0) {
+        return V_WALK_RESULT_FALL;
+    }
+
+    // climb
+    struct COLLISION_RECT rect = {
+        .x = enemy->x,
+        .y = enemy->y,
+        .w = enemy->anim.anim->collision.w,
+        .h = enemy->anim.anim->collision.h,
+    };
+    int collision = collision_move(&rect, 0, control->dy >> 8);
+    enemy->x = rect.x;
+    enemy->y = rect.y;
+    if (collision != 0) {
+        return V_WALK_RESULT_BUMP;
+    }
+    return V_WALK_RESULT_FREE;
+}
+
+static int try_h_walk(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
     struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
@@ -107,9 +164,7 @@ static int walk_but_turn_on_bump_or_edge(int enemy_index)
         .h = enemy->anim.anim->collision.h,
     };
     if (collision_move(&check_fall_rect, 0, 1) == 0) {
-        enemy->direction = ! enemy->direction;
-        enemy->anim.frame = 0;
-        return 1;
+        return H_WALK_RESULT_FALL;
     }
 
     // walk
@@ -120,15 +175,26 @@ static int walk_but_turn_on_bump_or_edge(int enemy_index)
         .h = enemy->anim.anim->collision.h,
     };
     int collision = collision_move(&rect, control->dx >> 8, 0);
-    if (collision != 0 && collision != COLLISION_FLAGS_RAMP) {
-        enemy->direction = ! enemy->direction;
-        enemy->anim.frame = 0;
-        enemy->x = rect.x;
-        enemy->y = rect.y;
-        return 1;
-    }
     enemy->x = rect.x;
     enemy->y = rect.y;
+    if ((collision & COLLISION_FLAGS_RAMP) != 0) {
+        return H_WALK_RESULT_UP_RAMP;
+    }
+    if (collision != 0) {
+        return H_WALK_RESULT_BUMP;
+    }
+    return H_WALK_RESULT_FREE;
+}
+
+static int walk_but_turn_on_bump_or_edge(int enemy_index)
+{
+    int result = try_h_walk(enemy_index);
+    if (result == H_WALK_RESULT_BUMP || result == H_WALK_RESULT_FALL) {
+        struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+        enemy->direction = ! enemy->direction;
+        enemy->anim.frame = 0;
+        return 1;
+    }
     return 0;
 }
 
@@ -340,6 +406,7 @@ static void update_hopper(int enemy_index)
 
     case HOPPER_STATE_POUNCE_JUMP:
         control->dy += DY_GRAVITY;
+        if (control->dy >= DY_MAX) control->dy = DY_MAX;
         if ((fall(enemy_index) & COLLISION_FLAGS_DOWN) != 0) {
             set_state(enemy, HOPPER_STATE_SPLAT);
         }
@@ -376,6 +443,124 @@ static void update_floater(int enemy_index)
 }
 
 /* ================================================================ */
+/* === WALL CLIMBER =============================================== */
+/* ================================================================ */
+
+static void set_wall_climber_anim_loop(struct GAME_ENEMY *enemy)
+{
+    switch (enemy->state) {
+    case WALL_CLIMBER_STATE_WALK:       enemy->anim.loop = ENEMY_ANIM_LOOP_RUN; break;
+    case WALL_CLIMBER_STATE_LOOK:       enemy->anim.loop = ENEMY_ANIM_LOOP_LOOK; break;
+    case WALL_CLIMBER_STATE_BLINK:      enemy->anim.loop = ENEMY_ANIM_LOOP_BLINK; break;
+    case WALL_CLIMBER_STATE_CLIMB_UP:   enemy->anim.loop = ENEMY_ANIM_LOOP_CLIMB_UP; break;
+    case WALL_CLIMBER_STATE_CLIMB_DOWN: enemy->anim.loop = ENEMY_ANIM_LOOP_CLIMB_DOWN; break;
+    case WALL_CLIMBER_STATE_FALL:       enemy->anim.loop = ENEMY_ANIM_LOOP_FALL; break;
+    default: enemy->anim.loop = ENEMY_ANIM_LOOP_STAND; break;
+    }
+}
+
+static void init_wall_climber(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    enemy->state = WALL_CLIMBER_STATE_LOOK;
+
+    struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
+    control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
+    control->dy = 0;
+    control->wait = 0;
+
+    set_wall_climber_anim_loop(enemy);
+}
+
+static void update_wall_climber(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
+
+    switch (enemy->state) {
+    case WALL_CLIMBER_STATE_WALK:
+        if (control->wait-- <= 0) {
+            set_state(enemy, WALL_CLIMBER_STATE_BLINK);
+        } else {
+            int result = try_h_walk(enemy_index);
+            switch (result) {
+            case H_WALK_RESULT_BUMP:
+                set_state(enemy, WALL_CLIMBER_STATE_CLIMB_UP);
+                enemy->direction = ! enemy->direction;
+                control->dx = 0;
+                control->dy = -0x100;
+                break;
+            case H_WALK_RESULT_FALL:
+                enemy->direction = ! enemy->direction;
+                control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
+                break;
+            }
+        }
+        break;
+
+    case WALL_CLIMBER_STATE_BLINK:
+        if (is_at_animation_end(enemy)) {
+            set_state(enemy, WALL_CLIMBER_STATE_LOOK);
+        }
+        break;
+
+    case WALL_CLIMBER_STATE_LOOK:
+        if (is_at_animation_end(enemy)) {
+            set_state(enemy, WALL_CLIMBER_STATE_WALK);
+            control->wait = 120;
+        }
+        break;
+
+    case WALL_CLIMBER_STATE_FALL:
+        control->dy += DY_GRAVITY;
+        if (control->dy >= DY_MAX) control->dy = DY_MAX;
+        if ((fall(enemy_index) & COLLISION_FLAGS_DOWN) != 0) {
+            set_state(enemy, WALL_CLIMBER_STATE_BLINK);
+            control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
+            control->dy = 0;
+        }
+        break;
+
+    case WALL_CLIMBER_STATE_CLIMB_UP:
+        {
+            int result = try_v_walk(enemy_index);
+            switch (result) {
+            case V_WALK_RESULT_BUMP:
+                set_state(enemy, WALL_CLIMBER_STATE_CLIMB_DOWN);
+                control->dy = 0x100;
+                break;
+            case V_WALK_RESULT_FALL:
+                set_state(enemy, WALL_CLIMBER_STATE_FALL);
+                control->dx = 0;
+                control->dy = 0;
+                break;
+            }
+        }
+        break;
+
+    case WALL_CLIMBER_STATE_CLIMB_DOWN:
+        {
+            int result = try_v_walk(enemy_index);
+            switch (result) {
+            case V_WALK_RESULT_BUMP:
+                set_state(enemy, WALL_CLIMBER_STATE_WALK);
+                control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
+                control->dy = 0;
+                break;
+            case V_WALK_RESULT_FALL:
+                set_state(enemy, WALL_CLIMBER_STATE_FALL);
+                control->dx = 0;
+                control->dy = 0;
+                break;
+            }
+        }
+        break;
+    }
+
+    set_wall_climber_anim_loop(enemy);
+}
+
+/* ================================================================ */
 /* ================================================================ */
 /* ================================================================ */
 
@@ -401,6 +586,7 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
     case ENEMY_TYPE_CHILLER: init_chiller(enemy_index); break;
     case ENEMY_TYPE_HOPPER: init_hopper(enemy_index); break;
     case ENEMY_TYPE_FLOATER: init_floater(enemy_index); break;
+    case ENEMY_TYPE_WALL_CLIMBER: init_wall_climber(enemy_index); break;
     default: enemy->anim.loop = ENEMY_ANIM_LOOP_STAND; break;
     }
 
@@ -426,6 +612,7 @@ static void update_enemy(int enemy_index)
     case ENEMY_TYPE_CHILLER: update_chiller(enemy_index); break;
     case ENEMY_TYPE_HOPPER: update_hopper(enemy_index); break;
     case ENEMY_TYPE_FLOATER: update_floater(enemy_index); break;
+    case ENEMY_TYPE_WALL_CLIMBER: update_wall_climber(enemy_index); break;
     }
 
     if (enemy->hit_frames_left != 0) enemy->hit_frames_left--;
