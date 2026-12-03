@@ -568,6 +568,7 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
 {
     const struct RAVEN_ENEMY *raven_enemy = &raven_enemies[spawn->enemy_spawn.enemy_index];
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    enemy->enemy_index = spawn->enemy_spawn.enemy_index;
     enemy->id = spawn->enemy_spawn.enemy_id;
     enemy->anim.anim = &raven_sprite_animations[raven_enemy->anim_index];
     enemy->health = raven_enemy->health;
@@ -627,6 +628,8 @@ static void update_enemy(int enemy_index)
         if (x_start < 0) x_start = 0; else if (x_start >= 32) x_start = 31;
         if (x_end   < 0) x_end   = 0; else if (x_end   >= 32) x_end   = 31;
         game_state.enemy_collision_bits[enemy_index] = (1<<x_start) | (1<<x_end);
+    } else {
+        game_state.enemy_collision_bits[enemy_index] = 0;
     }
 }
 

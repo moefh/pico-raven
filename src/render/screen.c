@@ -11,6 +11,7 @@
 
 #include "../config.h"
 #include "../gamepad.h"
+#include "../menu.h"
 
 #include "lib/vga_8bit.h"
 #include "lib/vga_image_8bit.h"
@@ -57,17 +58,19 @@ static void draw_player(void)
         sprite_shadow_draw(game_state.player.char_anim.sprite, sprite_shadow_colors);
     }
 
-    vga_image_draw_frame(game_state.player.char_anim.sprite,
-                         game_state.player.char_anim.sprite_frame,
-                         game_state.player.char_anim.sprite_x - game_state.screen_x,
-                         game_state.player.char_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
-                         1);
-    if (game_state.player.weapon_frames_left) {
-        vga_image_draw_frame(game_state.player.weapon_anim.sprite,
-                             game_state.player.weapon_anim.sprite_frame,
-                             game_state.player.weapon_anim.sprite_x - game_state.screen_x,
-                             game_state.player.weapon_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
+    if ((game_state.player.hit_frames_left & 1) == 0) {
+        vga_image_draw_frame(game_state.player.char_anim.sprite,
+                             game_state.player.char_anim.sprite_frame,
+                             game_state.player.char_anim.sprite_x - game_state.screen_x,
+                             game_state.player.char_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
                              1);
+        if (game_state.player.weapon_frames_left) {
+            vga_image_draw_frame(game_state.player.weapon_anim.sprite,
+                                 game_state.player.weapon_anim.sprite_frame,
+                                 game_state.player.weapon_anim.sprite_x - game_state.screen_x,
+                                 game_state.player.weapon_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
+                                 1);
+        }
     }
 }
 
@@ -227,15 +230,19 @@ static void draw_room(void)
     draw_effects(EFFECT_LAYER_FG);
 
     if (game_state.darkness.enabled) {
-        int offset_x = (game_state.player.direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-        int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2 + (offset_x>>8);
-        int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
-        if (game_state.darkness.fall_off) {
-            int f = game_state.darkness.fall_off;
-            darkness_shade_between(&game_state.darkness.shape[1], &game_state.darkness.shape[2], x, y, f, f, 2);
-            darkness_shade_between(&game_state.darkness.shape[0], &game_state.darkness.shape[1], x, y, f, f, 1);
+        if (game_state.darkness.radius == 0) {
+            memset(vga_screen.lines[GAME_HUD_HEIGHT], 0, vga_screen.width * (vga_screen.height - GAME_HUD_HEIGHT));
+        } else {
+            int offset_x = (game_state.player.direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
+            int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2 + (offset_x>>8);
+            int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+            if (game_state.darkness.fall_off) {
+                int f = game_state.darkness.fall_off;
+                darkness_shade_between(&game_state.darkness.shape[1], &game_state.darkness.shape[2], x, y, f, f, 2);
+                darkness_shade_between(&game_state.darkness.shape[0], &game_state.darkness.shape[1], x, y, f, f, 1);
+            }
+            darkness_black_outside(&game_state.darkness.shape[0], x, y, 0x00);
         }
-        darkness_black_outside(&game_state.darkness.shape[0], x, y, 0x00);
     }
 
     draw_effects(EFFECT_LAYER_DARK);
@@ -248,8 +255,13 @@ static void draw_hud(void)
     memset(vga_screen.framebuffer, 0, vga_screen.width * GAME_HUD_HEIGHT);
 
     if (! game_state.hud_disabled) {
+        int health_h = 32 * game_state.player.health / game_state.player.player_char->base_health;
+        if (health_h == 0 && game_state.player.health != 0) { health_h = 1; }
+        for (int y = 32 - health_h; y < 32; y++) {
+            memset(vga_screen.lines8[y + 8] + 2, 0x07, 32);
+        }
         const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__ENERGY];
-        vga_image_draw_frame(energy, 0, 64, 0, 0);
+        vga_image_draw_frame(energy, 0, 2, 0, 1);
 
         const struct RAVEN_IMAGE *explosive = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__EXPLOSIVE];
         vga_image_draw_frame(explosive, 0, vga_screen.width - explosive->width - 4, 16, 0);
@@ -273,6 +285,93 @@ void screen_render(void)
     if (game_state.display.show_perf) {
         perf_draw_info();
     }
+
+    RUN_PERF(render_us);
+}
+
+static void render_menu(const struct GAME_MENU *menu, int cur_option)
+{
+    int x = (vga_screen.width - menu->width) / 2;
+    int y = menu->top + (vga_screen.height - menu->height - menu->top) / 2;
+
+    memset(vga_screen.lines8[y] + x, 0xff, menu->width);
+    for (int line = 0; line < menu->height-2; line++) {
+        uint8_t color = (line >= 4 && cur_option == (line - 4) / 12) ? 0x89 : 0;
+        uint8_t *fb_line = vga_screen.lines8[line + y + 1];
+        memset(fb_line + x + 1, color, menu->width - 2);
+        fb_line[x] = 0xff;
+        fb_line[x + menu->width - 1] = 0xff;
+    }
+    memset(vga_screen.lines8[y+menu->height-1] + x, 0xff, menu->width);
+
+    font_align(FONT_ALIGN_CENTER);
+    for (int i = 0; i < menu->num_options; i++) {
+        font_move(vga_screen.width/2, y + 8 + 12*i);
+        font_print(menu->options[i]);
+    }
+    font_align(FONT_ALIGN_LEFT);
+}
+
+void screen_render_pause(void)
+{
+    // game frame from scratch buffer
+    memcpy(vga_screen.framebuffer, draw_frame_arena.data, vga_screen.width * vga_screen.height);
+
+    // draw menu
+    render_menu(&game_menus[GAME_MENU_PAUSE], game_state.menus.pause_cur_item);
+
+    RUN_PERF(render_us);
+}
+
+void screen_render_title(void)
+{
+    vga_clear_screen(0);
+
+    // draw title image
+    const struct RAVEN_PAL_SPRITE *spr = &raven_pal_sprites[RAVEN_PAL_SPRITE_ID_TITLE];
+    int spr_x = (vga_screen.width - spr->width) / 2;
+    int spr_y = (vga_screen.height - spr->height - game_menus[GAME_MENU_TITLE].top) / 2;
+    const uint8_t *spr_pal = spr->palette;
+    switch (spr->bpp) {
+    case 1:
+        for (int y = 0; y < spr->height; y++) {
+            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
+            const uint8_t *src = spr->data + y*((spr->width+7)/8);
+            uint8_t block = 0;
+            for (int x = 0; x < spr->width; x++) {
+                if (x % 8 == 0) { block = *src++; }
+                *dest++ = spr_pal[block & 1];
+                block >>= 1;
+            }
+        }
+        break;
+    case 2:
+        for (int y = 0; y < spr->height; y++) {
+            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
+            const uint8_t *src = spr->data + y*((spr->width+3)/4);
+            uint8_t block = 0;
+            for (int x = 0; x < spr->width; x++) {
+                if (x % 4 == 0) { block = *src++; }
+                *dest++ = spr_pal[block & 3];
+                block >>= 2;
+            }
+        }
+        break;
+    case 4:
+        for (int y = 0; y < spr->height; y++) {
+            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
+            const uint8_t *src = spr->data + y*((spr->width+1)/2);
+            uint8_t block = 0;
+            for (int x = 0; x < spr->width; x++) {
+                if (x % 2 == 0) { block = *src++; }
+                *dest++ = spr_pal[block & 0xf];
+                block >>= 4;
+            }
+        }
+    }
+
+    // draw menu
+    render_menu(&game_menus[GAME_MENU_TITLE], game_state.menus.title_cur_item);
 
     RUN_PERF(render_us);
 }

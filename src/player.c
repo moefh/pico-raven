@@ -64,10 +64,12 @@ static void set_weapon_sprite_anim(int animation_index)
     }
 }
 
-void player_init(void)
+void player_init(int player_char_id, int suit_index)
 {
     struct GAME_PLAYER *pl = &game_state.player;
-    pl->char_anim.anim = &raven_sprite_animations[pl->player_char->suits[pl->suit_index].animation_index];
+    pl->player_char = &raven_player_chars[player_char_id];
+    pl->suit_index = suit_index;
+    pl->char_anim.anim = &raven_sprite_animations[pl->player_char->suits[suit_index].animation_index];
     pl->char_anim.sprite = &raven_sprites[pl->char_anim.anim->sprite_index];
 
     pl->x = 0;
@@ -83,6 +85,9 @@ void player_init(void)
 
     pl->char_anim.frame = 0;
     pl->weapon_anim.frame = 0;
+
+    pl->health = pl->player_char->base_health;
+    pl->hit_frames_left = 0;
 
     player_update_sprite_info();
 }
@@ -142,6 +147,10 @@ void player_update(void)
         }
     }
     player_update_sprite_info();
+
+    if (pl->hit_frames_left != 0) {
+        pl->hit_frames_left--;
+    }
 }
 
 void player_control_init(void)

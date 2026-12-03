@@ -71,7 +71,7 @@ void effect_update_all(void)
         const struct RAVEN_SPRITE_ANIMATION_LOOP *loop = &effect->anim.anim->loops[effect->anim.loop];
         if ((effect->anim.frame >> 8) >= loop->length) {
             if (effect->set_effect_id != 0xffff) {
-                game_state_activate_effect(effect->set_effect_id);
+                game_state_activate_effect(effect->set_effect_id, false);
             }
             if (effect->set_flag_id != 0xffff) {
                 game_state_set_flag(effect->set_flag_id);

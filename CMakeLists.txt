@@ -24,6 +24,7 @@ add_executable(${PROJECT_NAME}
     src/effect.c
     src/darkness.c
     src/cutscene.c
+    src/menu.c
     src/render/screen.c
     src/render/darkness.c
     src/render/perf.c

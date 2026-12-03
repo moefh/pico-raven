@@ -33,5 +33,6 @@ void default_room_update(void)
     game_state_update_enemies();
     game_state_update_bullets();
     game_state_update_effects();
+    game_check_enemies_player_collision();
     game_state_advance_pickup_trigger_respawns();
 }

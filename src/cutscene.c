@@ -1,7 +1,7 @@
 #include "cutscene.h"
 #include "game.h"
 
-static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
+static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool aborting)
 {
     switch (action->type) {
     case RAVEN_ROOM_ACTION_TYPE_UNKNOWN:
@@ -16,16 +16,6 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
             const struct RAVEN_SPRITE_ANIMATION_LOOP *loop = &anim->anim->loops[anim->loop];
             return (((anim->frame + loop->frame_adv + 1) >> 8) >= loop->length);
         }
-
-    case RAVEN_ROOM_ACTION_TYPE_DISPEL_DARKNESS:
-        game_state.darkness_control.target_radius = 320<<8;
-        game_state.darkness_control.delta_radius = action->dispel_darkness.speed;
-        if (! game_state.darkness_control.enabled) {
-            game_state.darkness_control.delta_offset_x = 0;
-            game_state.darkness_control.delta_offset_y = 0;
-        }
-        game_state.darkness_control.enabled = true;
-        return true;
 
     case RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS:
         {
@@ -80,7 +70,7 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action)
         return true;
 
     case RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT:
-        game_state_activate_effect(action->activate_effect.set_effect_id);
+        game_state_activate_effect(action->activate_effect.set_effect_id, aborting);
         return true;
 
     case RAVEN_ROOM_ACTION_TYPE_SET_HUD_ENABLED:
@@ -101,10 +91,22 @@ void cutscene_advance(void)
             game_state.cutscene.enabled = false;
             return;
         }
-        if (! run_action(&cutscene->actions[game_state.cutscene.action_index])) {
+        if (! run_action(&cutscene->actions[game_state.cutscene.action_index], false)) {
             return;
         }
         game_state.cutscene.action_index++;
         game_state.cutscene.action_frame = 0;
     }
+}
+
+void cutscene_abort(void)
+{
+    const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
+    const struct RAVEN_ROOM_CUTSCENE *cutscene = &room->cutscenes[game_state.cutscene.cutscene_index];
+    while (game_state.cutscene.action_index < cutscene->num_actions) {
+        game_state.cutscene.action_frame = 0;
+        run_action(&cutscene->actions[game_state.cutscene.action_index++], true);
+    }
+    game_state.cutscene.enabled = false;
+    game_state.hud_disabled = false;
 }

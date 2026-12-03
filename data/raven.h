@@ -171,7 +171,6 @@ enum RAVEN_ROOM_ACTION_TYPE {
    RAVEN_ROOM_ACTION_TYPE_UNKNOWN,
    RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES,
    RAVEN_ROOM_ACTION_TYPE_WAIT_PLAYER_ANIM_END,
-   RAVEN_ROOM_ACTION_TYPE_DISPEL_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS,
    RAVEN_ROOM_ACTION_TYPE_RESIZE_PLAYER_DARKNESS,
@@ -224,9 +223,6 @@ struct RAVEN_ROOM_CUTSCENE_ACTION {
         } wait_frames;
         struct {
         } wait_player_anim_end;
-        struct {
-            uint16_t speed;
-        } dispel_darkness;
         struct {
             uint16_t radius;
             uint8_t fall_off;
@@ -464,6 +460,8 @@ struct RAVEN_PLAYER_CHAR_WEAPON {
 struct RAVEN_PLAYER_CHAR {
     struct RAVEN_FONT_REF font;
     uint16_t gamepad_sprite_index;  // raven_sprites[]
+    uint16_t base_health;
+    uint16_t health_pickup_id;
     uint16_t num_suits;
     uint16_t num_weapons;
     const struct RAVEN_PLAYER_CHAR_SUIT *suits;
@@ -478,6 +476,8 @@ struct RAVEN_ENEMY {
     uint16_t type;
     uint16_t anim_index;  // raven_sprite_animations[]
     uint16_t health;
+    uint16_t damage1;
+    uint16_t damage2;
 };
 
 #endif /* RAVEN_SKIP_STRUCTS_ENEMY */
@@ -510,6 +510,7 @@ extern const struct RAVEN_MOD_DATA raven_mods[];
 extern const struct RAVEN_SFX raven_sfxs[];
 extern const struct RAVEN_IMAGE raven_tilesets[];
 extern const struct RAVEN_IMAGE raven_sprites[];
+extern const struct RAVEN_PAL_SPRITE raven_pal_sprites[];
 extern const struct RAVEN_MAP raven_maps[];
 extern const struct RAVEN_SPRITE_ANIMATION raven_sprite_animations[];
 extern const struct RAVEN_TILE_ANIMATION raven_tile_animations[];

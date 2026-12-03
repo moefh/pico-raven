@@ -27,6 +27,13 @@
 #define DY_JUMP_START ((int32_t)-0xa00)
 #define DY_JUMP_HOLD  ((int32_t)-0x060)
 
+enum GAME_RUN_STATE {
+    GAME_RUN_STATE_TITLE_SCREEN,
+    GAME_RUN_STATE_RUNNING,
+    GAME_RUN_STATE_PAUSED,
+    GAME_RUN_STATE_ROOM_TRANSITION,
+};
+
 enum PLAYER_STATE {
     PLAYER_STATE_STAND,
     PLAYER_STATE_WALK,
@@ -40,11 +47,6 @@ enum PLAYER_STATE {
     PLAYER_NUM_STATES,
 };
 
-struct GAME_PLAYER_CONTROL {
-    int32_t dx;  // 24.8 fixpoint
-    int32_t dy;
-};
-
 struct GAME_ANIMATION {
     const struct RAVEN_SPRITE_ANIMATION *anim;
     const struct VGA_IMAGE *sprite;
@@ -55,11 +57,18 @@ struct GAME_ANIMATION {
     uint8_t sprite_frame;
 };
 
+struct GAME_PLAYER_CONTROL {
+    int32_t dx;  // 24.8 fixpoint
+    int32_t dy;
+};
+
 struct GAME_PLAYER {
     const struct RAVEN_PLAYER_CHAR *player_char;
     uint16_t suit_index;
     int32_t x;
     int32_t y;
+    uint16_t health;
+    uint8_t hit_frames_left;
     uint8_t state;
     uint8_t direction;
     uint8_t weapon_frames_left;
@@ -87,7 +96,8 @@ struct GAME_ENEMY {
     uint8_t shadow_enabled;
     uint8_t hit_frames_left;
     uint16_t health;
-    uint16_t id;
+    uint16_t id;              // spawn id
+    uint16_t enemy_index;     // index for raven_enemies[]
     struct GAME_ANIMATION anim;
 };
 
@@ -137,18 +147,18 @@ struct GAME_STATE_DISPLAY {
 };
 
 struct GAME_STATE_ROOM_TRANSITION {
-    uint16_t enabled;
-    uint16_t frame;
     uint32_t dst_room_id;
     uint32_t src_room_id;
     uint16_t dst_door_trigger_id;
     uint16_t src_door_trigger_id;
-    int8_t player_x;
-    int8_t player_y;
-    uint8_t player_state;
-    uint8_t player_direction;
-    int32_t player_dx;
-    int32_t player_dy;
+    uint16_t frame;    // transition frame
+    int8_t player_x;   // relative to door
+    int8_t player_y;   // relative to door
+};
+
+struct GAME_STATE_MENUS {
+    uint8_t title_cur_item;
+    uint8_t pause_cur_item;
 };
 
 struct GAME_STATE_MOD {
@@ -204,13 +214,14 @@ struct GAME_DARKNESS_CONTROL {
     int16_t target_offset_y;   // 8.8 fixpoint
 };
 
-struct GAME_RUN_STATE {
+struct GAME_STATE {
     struct GAME_STATE_LED led;
     struct GAME_STATE_PERF perf;
     struct GAME_STATE_DISPLAY display;
-
-    struct GAME_STATE_ROOM_TRANSITION room_transition;
     struct GAME_STATE_MOD mod;
+
+    struct GAME_STATE_MENUS menus;
+    struct GAME_STATE_ROOM_TRANSITION room_transition;
 
     struct GAME_CUTSCENE cutscene;
     struct GAME_DARKNESS darkness;
@@ -227,7 +238,7 @@ struct GAME_RUN_STATE {
     int32_t screen_x;
     int32_t screen_y;
 
-    bool game_loaded; // game loaded this frame; don't render
+    int32_t run_state;   // GAME_RUN_STATE_xxx
     bool hud_disabled;
 
     bool has_bb;
@@ -270,7 +281,7 @@ struct GAMEPAD_STATE {
     int num_updates;
 };
 
-extern struct GAME_RUN_STATE game_state;
+extern struct GAME_STATE game_state;
 extern struct GAMEPAD_STATE gamepad_state;
 
 #define RUN_PERF_START()         (game_state.perf.frame_start_us = time_us_32())
@@ -386,12 +397,11 @@ static inline void game_state_update_enemies(void) { enemy_update_all(); }
 static inline void game_state_update_bullets(void) { bullet_update_all(); }
 static inline void game_state_update_effects(void) { effect_update_all(); }
 
-void game_state_fps_count(void);
-void game_state_blink_led(void);
 void game_state_spawn_room_enemies(uint16_t req_flag_id);
 void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
-void game_state_activate_effect(uint32_t effect_id);
+void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene);
 const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);
+bool game_check_enemies_player_collision(void);
 void game_main_loop(void);
 
 #endif /* GAME_H_FILE */

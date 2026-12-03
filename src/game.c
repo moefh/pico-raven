@@ -17,18 +17,26 @@
 #include "effect.h"
 #include "cutscene.h"
 #include "collision.h"
+#include "menu.h"
 #include "savegame.h"
 #include "gamepad.h"
 #include "render/screen.h"
 #include "rooms/default.h"
 
 struct GAMEPAD_STATE gamepad_state;
-struct GAME_RUN_STATE game_state;
+struct GAME_STATE game_state;
 
 static struct SAVEGAME tmp_savegame;
 static const struct SAVEGAME new_savegame = {
-    //.room_id = RAVEN_ROOM_ID_WEST__LAB,
-    .room_id = RAVEN_ROOM_ID_TEST__ENEMY,
+    .room_id = RAVEN_ROOM_ID_WEST__LAB,
+    .player_char_id = RAVEN_PLAYER_CHAR_ID_BUNNETTE,
+    .player_suit_index = 0,
+    .upgrades = 0,
+    .collectables = { 0 },
+    .flags = { 0 },
+};
+static const struct SAVEGAME test_savegame = {
+    .room_id = RAVEN_ROOM_ID_TEST__TEST,
     .player_char_id = RAVEN_PLAYER_CHAR_ID_BUNNETTE,
     .player_suit_index = 0,
     .upgrades = 0,
@@ -38,12 +46,35 @@ static const struct SAVEGAME new_savegame = {
 
 void game_state_init(void)
 {
-    printf("init game\n");
-    memset(&game_state, 0, sizeof(struct GAME_RUN_STATE));
+    memset(&game_state, 0, sizeof(struct GAME_STATE));
 
     msg_set_master_volume(0x30);
     game_state.mod.index = RAVEN_MOD_ID_BWV_106;
     game_state.mod.volume = 0;
+}
+
+static void enter_state_title(void)
+{
+    game_state.run_state = GAME_RUN_STATE_TITLE_SCREEN;
+    game_state.menus.title_cur_item = 0;
+}
+
+static void enter_state_room_transition(const struct RAVEN_ROOM_TRIGGER_INFO *door)
+{
+    game_state.run_state = GAME_RUN_STATE_ROOM_TRANSITION;
+    game_state.room_transition.frame = 0;
+    game_state.room_transition.src_room_id = game_state.room_id;
+    game_state.room_transition.src_door_trigger_id = door->trigger_id;
+    game_state.room_transition.dst_room_id = door->door.dest_room_index;
+    game_state.room_transition.dst_door_trigger_id = door->door.dest_trigger_id;
+    game_state.room_transition.player_x = game_state.player.x - door->x;
+    game_state.room_transition.player_y = game_state.player.y - door->y;
+}
+
+static void enter_state_pause(void)
+{
+    game_state.run_state = GAME_RUN_STATE_PAUSED;
+    game_state.menus.pause_cur_item = 0xff;  // will save the screen state and reset cur_item to 0
 }
 
 static int clamp(int val, int min, int max) {
@@ -125,7 +156,7 @@ static void screen_follow_player(void)
     if (game_state.screen_y >= game_state.room_h - screen_height) game_state.screen_y = game_state.room_h - screen_height;
 }
 
-static int place_player_at_door_transition(void)
+static int move_player_to_door_transition(void)
 {
     const struct RAVEN_ROOM_TRIGGER_INFO *door = game_get_trigger_from_id(game_state.room_id,
                                                                           game_state.room_transition.dst_door_trigger_id);
@@ -137,16 +168,12 @@ static int place_player_at_door_transition(void)
     int tile_y = door->y / TILE_SIZE;
     if (collision_get_room_tile_at(tile_x + 1, tile_y) == TILE_FX_FREE) {
         game_state.player.x = door->x + TILE_SIZE + 2;
-        if (game_state.room_transition.player_dx < 0) game_state.room_transition.player_dx = 0;
+        if (game_state.player_control.dx < 0) game_state.player_control.dx = 0;
     } else {
         game_state.player.x = door->x - 2 - game_state.player.char_anim.anim->collision.w;
-        if (game_state.room_transition.player_dx > 0) game_state.room_transition.player_dx = 0;
+        if (game_state.player_control.dx > 0) game_state.player_control.dx = 0;
     }
     game_state.player.y = door->y + game_state.room_transition.player_y;
-    game_state.player.state = game_state.room_transition.player_state;
-    game_state.player.direction = game_state.room_transition.player_direction;
-    game_state.player_control.dx = game_state.room_transition.player_dx;
-    game_state.player_control.dy = game_state.room_transition.player_dy;
     player_update_sprite_info();
     return 0;
 }
@@ -209,7 +236,7 @@ static void activate_load_room_effects(void)
                 game_state_set_flag(tr->on_load_room.set_flag_id);
             }
             if (tr->on_load_room.set_effect_id != 0xffff) {
-                game_state_activate_effect(tr->on_load_room.set_effect_id);
+                game_state_activate_effect(tr->on_load_room.set_effect_id, false);
             }
         }
     }
@@ -222,15 +249,12 @@ static void load_room(uint32_t room_id)
     load_room_tiles(room);
     memset(&game_state.effect_bits[0], 0, sizeof(game_state.effect_bits));
 
-    // reset player
-    player_init();
-    player_control_init();
-
-    // run room init
     game_state.num_bullets = 0;
     game_state.num_effects = 0;
     game_state.num_enemies = 0;
     game_state.num_pickup_respawns = 0;
+
+    // run room init
     const struct RAVEN_ROOM_SCRIPT *script_table = raven_room_script_table[room_id];
     if (script_table) {
         script_table->init(room_id);
@@ -240,17 +264,18 @@ static void load_room(uint32_t room_id)
         game_state.update_room = default_room_update;
     }
 
-    screen_follow_player();
     activate_load_room_effects();
 }
 
 static void apply_savegame(const struct SAVEGAME *savegame)
 {
     game_state_init();
-    game_state.player.player_char = &raven_player_chars[savegame->player_char_id];
-    game_state.player.suit_index = savegame->player_suit_index;
+    player_init(savegame->player_char_id, savegame->player_suit_index);
+    player_control_init();
     load_room(savegame->room_id);
+    screen_follow_player();
     msg_mod_play(&raven_mods[game_state.mod.index], game_state.mod.volume>>4, true);
+    game_state.run_state = GAME_RUN_STATE_RUNNING;
 }
 
 static void load_game(void)
@@ -261,7 +286,6 @@ static void load_game(void)
     }
     game_state.display.load_success = (ret == 0);
     game_state.display.msg_load_frames_left = 180;
-    game_state.game_loaded = true;
 }
 
 static void save_game(void)
@@ -276,6 +300,11 @@ static void save_game(void)
 
 static void process_gamepad_input(void)
 {
+    if (PAD_PRESSED(GAMEPAD_START)) {
+        enter_state_pause();
+        return;
+    }
+
     if (PAD_HELD(GAMEPAD_L2) && PAD_HELD(GAMEPAD_R2)) {
         if (PAD_HELD(GAMEPAD_L1)) {
             game_state.mod.volume = (game_state.mod.volume > 1) ? game_state.mod.volume - 1 : 0;
@@ -298,12 +327,6 @@ static void process_gamepad_input(void)
         if (PAD_PRESSED(GAMEPAD_A)) {
             game_state.darkness.enabled = ! game_state.darkness.enabled;
         }
-
-        if (PAD_PRESSED(GAMEPAD_START) && PAD_HELD(GAMEPAD_SELECT)) {
-            save_game();
-        }
-    } else if (PAD_PRESSED(GAMEPAD_START)) {
-        load_game();
     }
 
     player_control_update();
@@ -330,6 +353,11 @@ static void check_room_triggers(void)
                 game_state_disable_pickup_trigger(tr->trigger_id, tr->get_pickup.respawn_delay);
                 if (tr->get_pickup.sfx_index != 0xffff) {
                     msg_sfx_play_once(0, &raven_sfxs[tr->get_pickup.sfx_index], 0x10, 1<<10);
+                }
+                if (tr->get_pickup.get_pickup_id == game_state.player.player_char->health_pickup_id) {
+                    int new_health = game_state.player.health + 30;
+                    int max_health = game_state.player.player_char->base_health;
+                    game_state.player.health = (new_health > max_health) ? max_health : new_health;
                 }
             }
             break;
@@ -358,7 +386,7 @@ static void check_room_triggers(void)
                 int flag_ok = (tr->detector_button.req_flag_id == 0xffff ||
                                game_state_has_flag(tr->detector_button.req_flag_id));
                 if (collectable_ok && flag_ok) {
-                    game_state_activate_effect(tr->detector_button.set_effect_id);
+                    game_state_activate_effect(tr->detector_button.set_effect_id, false);
                     if (tr->detector_button.set_flag_id != 0xffff && ! game_state_has_flag(tr->detector_button.set_flag_id)) {
                         game_state_set_flag(tr->detector_button.set_flag_id);
                         game_state_spawn_room_enemies(tr->detector_button.set_flag_id);
@@ -381,7 +409,7 @@ static void check_room_triggers(void)
                     }
                     if (PAD_PRESSED(GAMEPAD_X)) {
                         if (tr->wall_button.set_effect_id != 0xffff) {
-                            game_state_activate_effect(tr->wall_button.set_effect_id);
+                            game_state_activate_effect(tr->wall_button.set_effect_id, false);
                         }
                         if (tr->wall_button.set_flag_id != 0xffff && ! game_state_has_flag(tr->wall_button.set_flag_id)) {
                             game_state_set_flag(tr->wall_button.set_flag_id);
@@ -418,18 +446,7 @@ static void update_game_state(void)
     check_room_triggers();
     const struct RAVEN_ROOM_TRIGGER_INFO *door = game_state_check_player_trigger(1<<RAVEN_ROOM_TRIGGER_TYPE_DOOR);
     if (door != NULL && (door->door.req_flag_id == 0xffff || game_state_has_flag(door->door.req_flag_id))) {
-        game_state.room_transition.enabled = true;
-        game_state.room_transition.frame = 0;
-        game_state.room_transition.src_room_id = game_state.room_id;
-        game_state.room_transition.src_door_trigger_id = door->trigger_id;
-        game_state.room_transition.dst_room_id = door->door.dest_room_index;
-        game_state.room_transition.dst_door_trigger_id = door->door.dest_trigger_id;
-        game_state.room_transition.player_x = game_state.player.x - door->x;
-        game_state.room_transition.player_y = game_state.player.y - door->y;
-        game_state.room_transition.player_state = game_state.player.state;
-        game_state.room_transition.player_direction = game_state.player.direction;
-        game_state.room_transition.player_dx = game_state.player_control.dx;
-        game_state.room_transition.player_dy = game_state.player_control.dy;
+        enter_state_room_transition(door);
     }
     if (game_state.update_room) {
         game_state.update_room();
@@ -477,7 +494,7 @@ static const struct RAVEN_MAP_TILE_CHANGE *get_map_tile_change(int map_index, in
     return &map->tile_changes[tile_change_index];
 }
 
-void game_state_activate_effect(uint32_t effect_id)
+void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
 {
     const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
     for (int tr_index = 0; tr_index < room->num_triggers; tr_index++) {
@@ -549,7 +566,8 @@ void game_state_activate_effect(uint32_t effect_id)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE:
-            if (tr->play_cutscene.on_effect_id == effect_id &&
+            if (! aborting_cutscene &&
+                tr->play_cutscene.on_effect_id == effect_id &&
                 (tr->play_cutscene.req_flag_id == 0xffff || game_state_has_flag(tr->play_cutscene.req_flag_id)) &&
                 (tr->play_cutscene.deny_flag_id == 0xffff || ! game_state_has_flag(tr->play_cutscene.deny_flag_id))) {
                 game_state.cutscene.cutscene_index = tr->play_cutscene.cutscene_index;
@@ -560,7 +578,7 @@ void game_state_activate_effect(uint32_t effect_id)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION:
-            if (tr->play_animation.on_effect_id == effect_id) {
+            if (! aborting_cutscene && tr->play_animation.on_effect_id == effect_id) {
                 const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_animation.anim_index];
                 effect_spawn_animation(tr->x, tr->y, tr->play_animation.direction, tr->play_animation.layer,
                                        tr->play_animation.set_effect_id, tr->play_animation.set_flag_id, anim);
@@ -568,7 +586,7 @@ void game_state_activate_effect(uint32_t effect_id)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX:
-            if (tr->play_sfx.on_effect_id == effect_id) {
+            if (! aborting_cutscene && tr->play_sfx.on_effect_id == effect_id) {
                 const struct RAVEN_SFX *sfx = &raven_sfxs[tr->play_sfx.sfx_index];
                 if (tr->play_sfx.loop) {
                     msg_sfx_play_loop(tr->play_sfx.sfx_id, sfx, tr->play_sfx.volume, tr->play_sfx.pitch_shift);
@@ -628,7 +646,47 @@ void game_state_spawn_room_enemies(uint16_t spawn_for_flag_id)
     }
 }
 
-void game_state_fps_count(void)
+bool game_check_enemies_player_collision(void)
+{
+    struct GAME_PLAYER *pl = &game_state.player;
+    if (pl->hit_frames_left != 0) {
+        return false;
+    }
+
+    struct COLLISION_RECT rect = {
+        .x = pl->x,
+        .y = pl->y,
+        .w = pl->char_anim.anim->collision.w,
+        .h = pl->char_anim.anim->collision.h,
+    };
+    int x_start = pl->x >> 12;
+    int x_end = (pl->x + pl->char_anim.anim->collision.w) >> 12;
+    if (x_start < 0) x_start = 0; else if (x_start >= 32) x_start = 31;
+    if (x_end   < 0) x_end   = 0; else if (x_end   >= 32) x_end   = 31;
+    uint32_t player_collision_bits = (1<<x_start) | (1<<x_end);
+
+    for (int ei = 0; ei < game_state.num_enemies; ei++) {
+        if ((game_state.enemy_collision_bits[ei] & player_collision_bits) != 0) {
+            struct GAME_ENEMY *enemy = &game_state.enemies[ei];
+            struct COLLISION_RECT enemy_rect = {
+                .x = enemy->x,
+                .y = enemy->y,
+                .w = enemy->anim.anim->collision.w,
+                .h = enemy->anim.anim->collision.h,
+            };
+            if (collision_rects_intersect(&rect, &enemy_rect)) {
+                const struct RAVEN_ENEMY *raven_enemy = &raven_enemies[enemy->enemy_index];
+                int new_health = pl->health - raven_enemy->damage1;
+                pl->health = (new_health < 0) ? 0 : new_health;
+                pl->hit_frames_left = 120;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static void count_fps(void)
 {
     static uint32_t last_millis;
     static uint16_t frame_count;
@@ -643,13 +701,21 @@ void game_state_fps_count(void)
     last_millis = cur_millis;
 }
 
-void game_state_blink_led(void)
+static void blink_led(void)
 {
     if (game_state.led.frames-- <= 0) {
         game_state.led.frames = 15;
         game_state.led.state = !game_state.led.state;
         gpio_put(LED_PIN, game_state.led.state);
     }
+}
+
+static void run_perf_fake_render(void)
+{
+    RUN_PERF(room_bg_us);
+    RUN_PERF(player_us);
+    RUN_PERF(enemies_us);
+    RUN_PERF(room_fg_us);
 }
 
 static void advance_room_transition(void)
@@ -672,15 +738,18 @@ static void advance_room_transition(void)
     } else if (game_state.room_transition.frame <= END_FADE_OUT) {
         // render fade out [2, 1]
         RUN_PERF(update_us);
+        run_perf_fake_render();
         screen_fade_from_scratch(2 - (game_state.room_transition.frame-START_FADE_OUT) / (FADE_OUT_FRAMES/2));
+        RUN_PERF(render_us);
     } else if (game_state.room_transition.frame <= END_BLACKOUT) {
         // render black screen [0]
         RUN_PERF(update_us);
         screen_fade_from_scratch(0);
+        RUN_PERF(render_us);
     } else if (game_state.room_transition.frame <= START_FADE_IN) {
         // render and capture entering new room
         load_room(game_state.room_transition.dst_room_id);
-        place_player_at_door_transition();
+        move_player_to_door_transition();
         screen_follow_player();
         RUN_PERF(update_us);
         screen_render();
@@ -688,33 +757,80 @@ static void advance_room_transition(void)
     } else if (game_state.room_transition.frame <= END_FADE_IN) {
         // render fade in [1, 2]
         RUN_PERF(update_us);
+        run_perf_fake_render();
         screen_fade_from_scratch(1 + (game_state.room_transition.frame-START_FADE_IN) / (FADE_IN_FRAMES/2));
+        RUN_PERF(render_us);
     } else {
         RUN_PERF(update_us);
+        run_perf_fake_render();
+        RUN_PERF(render_us);
     }
 
     if (++game_state.room_transition.frame >= END_TRANSITION) {
         // end door transition (current frame will be the last)
-        game_state.room_transition.enabled = 0;
+        game_state.run_state = GAME_RUN_STATE_RUNNING;
     }
+}
+
+static void advance_title_screen(void)
+{
+    if (menu_control(&game_state.menus.title_cur_item, GAME_MENU_TITLE)) {
+        game_state.run_state = GAME_RUN_STATE_RUNNING;
+        switch (game_state.menus.title_cur_item) {
+        case 0: apply_savegame(&new_savegame); break;
+        case 1: load_game(); break;
+        case 2: apply_savegame(&test_savegame); break;
+        }
+    }
+
+    RUN_PERF(update_us);
+    run_perf_fake_render();
+    screen_render_title();
+}
+
+static void advance_pause_screen(void)
+{
+    if (game_state.menus.pause_cur_item == 0xff) {
+        game_state.menus.pause_cur_item = 0;
+        RUN_PERF(update_us);
+        screen_render();
+        screen_save_to_scratch(0);
+        return;
+    }
+
+    if (PAD_PRESSED(GAMEPAD_START)) {
+        game_state.run_state = GAME_RUN_STATE_RUNNING;
+    }
+
+    if (menu_control(&game_state.menus.pause_cur_item, GAME_MENU_PAUSE)) {
+        game_state.run_state = GAME_RUN_STATE_RUNNING;
+        switch (game_state.menus.pause_cur_item) {
+        case 0: break; // continue game
+        case 1: load_game(); break;
+        case 2: save_game(); break;
+        case 3: enter_state_title(); break;
+        }
+    }
+
+    RUN_PERF(update_us);
+    run_perf_fake_render();
+    screen_render_pause();
 }
 
 static void advance_game_state(void)
 {
     if (game_state.cutscene.enabled) {
         cutscene_advance();
+        if (PAD_PRESSED(GAMEPAD_START)) {
+            cutscene_abort();
+        }
     } else {
         process_gamepad_input();
     }
     update_game_state();
     RUN_PERF(update_us);
 
-    if (game_state.game_loaded) {
-        game_state.game_loaded = false;
-        vga_clear_screen(0);
-    } else {
-        screen_render();
-    }
+    screen_render();
 }
 
 void game_main_loop(void)
@@ -726,14 +842,15 @@ void game_main_loop(void)
 
         // process core 1 messages
         process_core_messages();
-        game_state_fps_count();
-        game_state_blink_led();
+        count_fps();
+        blink_led();
 
         // advance game state
-        if (game_state.room_transition.enabled) {
-            advance_room_transition();
-        } else {
-            advance_game_state();
+        switch (game_state.run_state) {
+        case GAME_RUN_STATE_RUNNING: advance_game_state(); break;
+        case GAME_RUN_STATE_PAUSED: advance_pause_screen(); break;
+        case GAME_RUN_STATE_ROOM_TRANSITION: advance_room_transition(); break;
+        case GAME_RUN_STATE_TITLE_SCREEN: advance_title_screen(); break;
         }
 
         vga_swap_buffers(true);
