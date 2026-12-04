@@ -56,7 +56,13 @@ void game_state_init(void)
 static void enter_state_title(void)
 {
     game_state.run_state = GAME_RUN_STATE_TITLE_SCREEN;
-    game_state.menus.title_cur_item = 0;
+    game_state.menus.title_cur_item = 0xff;
+}
+
+static void enter_state_pause(void)
+{
+    game_state.run_state = GAME_RUN_STATE_PAUSED;
+    game_state.menus.pause_cur_item = 0xff;
 }
 
 static void enter_state_room_transition(const struct RAVEN_ROOM_TRIGGER_INFO *door)
@@ -69,12 +75,6 @@ static void enter_state_room_transition(const struct RAVEN_ROOM_TRIGGER_INFO *do
     game_state.room_transition.dst_door_trigger_id = door->door.dest_trigger_id;
     game_state.room_transition.player_x = game_state.player.x - door->x;
     game_state.room_transition.player_y = game_state.player.y - door->y;
-}
-
-static void enter_state_pause(void)
-{
-    game_state.run_state = GAME_RUN_STATE_PAUSED;
-    game_state.menus.pause_cur_item = 0xff;  // will save the screen state and reset cur_item to 0
 }
 
 static int clamp(int val, int min, int max) {
@@ -425,7 +425,7 @@ static void check_room_triggers(void)
 
 static void update_game_state(void)
 {
-    game_state.frame_counter++;
+    game_state.game_frame_counter++;
     game_state.prompt.text = NULL;
 
     // advance message display timers
@@ -785,6 +785,11 @@ static void advance_room_transition(void)
 
 static void advance_title_screen(void)
 {
+    if (game_state.menus.title_cur_item == 0xff) {
+        game_state.menus.title_cur_item = 0;
+        game_state.menus.frame = 0;
+    }
+
     if (menu_control(&game_state.menus.title_cur_item, GAME_MENU_TITLE)) {
         game_state.run_state = GAME_RUN_STATE_RUNNING;
         switch (game_state.menus.title_cur_item) {
@@ -849,6 +854,7 @@ void game_main_loop(void)
     apply_savegame(&new_savegame);
 
     while (true) {
+        game_state.frame_counter++;
         RUN_PERF_START();
 
         // process core 1 messages

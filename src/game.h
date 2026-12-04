@@ -161,6 +161,8 @@ struct GAME_STATE_ROOM_TRANSITION {
 struct GAME_STATE_MENUS {
     uint8_t title_cur_item;
     uint8_t pause_cur_item;
+    uint8_t palette[16];
+    uint8_t frame;
 };
 
 struct GAME_STATE_MOD {
@@ -230,7 +232,8 @@ struct GAME_STATE {
     struct GAME_DARKNESS_CONTROL darkness_control;
 
     int fps_count;
-    unsigned int frame_counter;
+    unsigned int frame_counter;      // increases every vsync
+    unsigned int game_frame_counter; // won't increase when paused
 
     void (*update_room)(void);
 

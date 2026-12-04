@@ -30,6 +30,7 @@ add_executable(${PROJECT_NAME}
     src/render/perf.c
     src/render/draw_room.c
     src/render/sprite_shadow.c
+    src/render/pal_sprite.c
     src/rooms/default.c
     src/rooms/west__buntown_gate.c
     lib/joy_wii_i2c.c

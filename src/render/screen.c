@@ -8,6 +8,7 @@
 #include "draw_room.h"
 #include "sprite_shadow.h"
 #include "darkness.h"
+#include "pal_sprite.h"
 
 #include "../config.h"
 #include "../gamepad.h"
@@ -328,47 +329,28 @@ void screen_render_title(void)
 {
     vga_clear_screen(0);
 
-    // draw title image
     const struct RAVEN_PAL_SPRITE *spr = &raven_pal_sprites[RAVEN_PAL_SPRITE_ID_TITLE];
+
+    if (game_state.menus.frame == 0 && spr->bpp != 1) {
+        game_state.menus.frame = 1;
+        // prepare palette
+        int num_colors = 1 << spr->bpp;
+        memcpy(game_state.menus.palette, spr->palette, num_colors);
+        for (int i = 0; i < num_colors/2; i++) {
+            pal_sprite_cycle_palette(game_state.menus.palette, num_colors, 1);
+        }
+        memset(game_state.menus.palette, 0, num_colors/2);
+    }
+
+    // draw title image
     int spr_x = (vga_screen.width - spr->width) / 2;
     int spr_y = (vga_screen.height - spr->height - game_menus[GAME_MENU_TITLE].top) / 2;
-    const uint8_t *spr_pal = spr->palette;
-    switch (spr->bpp) {
-    case 1:
-        for (int y = 0; y < spr->height; y++) {
-            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
-            const uint8_t *src = spr->data + y*((spr->width+7)/8);
-            uint8_t block = 0;
-            for (int x = 0; x < spr->width; x++) {
-                if (x % 8 == 0) { block = *src++; }
-                *dest++ = spr_pal[block & 1];
-                block >>= 1;
-            }
-        }
-        break;
-    case 2:
-        for (int y = 0; y < spr->height; y++) {
-            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
-            const uint8_t *src = spr->data + y*((spr->width+3)/4);
-            uint8_t block = 0;
-            for (int x = 0; x < spr->width; x++) {
-                if (x % 4 == 0) { block = *src++; }
-                *dest++ = spr_pal[block & 3];
-                block >>= 2;
-            }
-        }
-        break;
-    case 4:
-        for (int y = 0; y < spr->height; y++) {
-            uint8_t *dest = vga_screen.lines8[spr_y + y] + spr_x;
-            const uint8_t *src = spr->data + y*((spr->width+1)/2);
-            uint8_t block = 0;
-            for (int x = 0; x < spr->width; x++) {
-                if (x % 2 == 0) { block = *src++; }
-                *dest++ = spr_pal[block & 0xf];
-                block >>= 4;
-            }
-        }
+    pal_sprite_draw_frame_with_pal(spr, game_state.menus.palette, 0, spr_x, spr_y);
+
+    // cycle palette
+    if (game_state.menus.frame < (1<<spr->bpp)/2 && spr->bpp != 1 && game_state.frame_counter % 4 == 0) {
+        game_state.menus.frame++;
+        pal_sprite_cycle_palette(game_state.menus.palette, 1<<spr->bpp, 1);
     }
 
     // draw menu
@@ -384,6 +366,12 @@ void screen_save_to_scratch(int clear_after)
     if (clear_after) {
         memset(vga_screen.framebuffer, 0, len);
     }
+}
+
+void screen_load_from_scratch(void)
+{
+    int len = vga_screen.width * vga_screen.height;
+    memcpy(vga_screen.framebuffer, draw_frame_arena.data, len);
 }
 
 void screen_fade_from_scratch(int level)
