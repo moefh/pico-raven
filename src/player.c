@@ -86,7 +86,8 @@ void player_init(int player_char_id, int suit_index)
     pl->char_anim.frame = 0;
     pl->weapon_anim.frame = 0;
 
-    pl->health = pl->player_char->base_health;
+    pl->max_health = 640;
+    pl->health = pl->max_health;
     pl->hit_frames_left = 0;
 
     player_update_sprite_info();

@@ -255,12 +255,13 @@ static void draw_hud(void)
     memset(vga_screen.framebuffer, 0, vga_screen.width * GAME_HUD_HEIGHT);
 
     if (! game_state.hud_disabled) {
-        int health_h = 32 * game_state.player.health / game_state.player.player_char->base_health;
+        // TODO: draw separate cups
+        int health_h = 32 * game_state.player.health / game_state.player.max_health;
         if (health_h == 0 && game_state.player.health != 0) { health_h = 1; }
         for (int y = 32 - health_h; y < 32; y++) {
             memset(vga_screen.lines8[y + 8] + 2, 0x07, 32);
         }
-        const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__ENERGY];
+        const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__METER_CUP];
         vga_image_draw_frame(energy, 0, 2, 0, 1);
 
         const struct RAVEN_IMAGE *explosive = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__EXPLOSIVE];

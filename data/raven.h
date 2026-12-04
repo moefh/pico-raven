@@ -366,6 +366,8 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t get_pickup_id;
             uint16_t respawn_delay;
             uint16_t sfx_index;  // raven_sfxs[]
+            uint16_t value;
+            uint16_t req_flag_id;
         } get_pickup;
         struct {
             uint16_t set_effect_id;
@@ -460,7 +462,6 @@ struct RAVEN_PLAYER_CHAR_WEAPON {
 struct RAVEN_PLAYER_CHAR {
     struct RAVEN_FONT_REF font;
     uint16_t gamepad_sprite_index;  // raven_sprites[]
-    uint16_t base_health;
     uint16_t health_pickup_id;
     uint16_t num_suits;
     uint16_t num_weapons;

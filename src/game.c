@@ -356,7 +356,7 @@ static void check_room_triggers(void)
                 }
                 if (tr->get_pickup.get_pickup_id == game_state.player.player_char->health_pickup_id) {
                     int new_health = game_state.player.health + 30;
-                    int max_health = game_state.player.player_char->base_health;
+                    int max_health = game_state.player.max_health;
                     game_state.player.health = (new_health > max_health) ? max_health : new_health;
                 }
             }
@@ -566,7 +566,7 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE:
-            if (! aborting_cutscene &&
+            if ((! aborting_cutscene) &&
                 tr->play_cutscene.on_effect_id == effect_id &&
                 (tr->play_cutscene.req_flag_id == 0xffff || game_state_has_flag(tr->play_cutscene.req_flag_id)) &&
                 (tr->play_cutscene.deny_flag_id == 0xffff || ! game_state_has_flag(tr->play_cutscene.deny_flag_id))) {
@@ -578,15 +578,26 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION:
-            if (! aborting_cutscene && tr->play_animation.on_effect_id == effect_id) {
+            if ((! aborting_cutscene) && tr->play_animation.on_effect_id == effect_id) {
                 const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_animation.anim_index];
-                effect_spawn_animation(tr->x, tr->y, tr->play_animation.direction, tr->play_animation.layer,
-                                       tr->play_animation.set_effect_id, tr->play_animation.set_flag_id, anim);
+                effect_spawn_animation(tr->x, tr->y,
+                                       tr->play_animation.direction,
+                                       tr->play_animation.layer,
+                                       tr->play_animation.anim_num,
+                                       tr->play_animation.set_effect_id,
+                                       tr->play_animation.set_flag_id,
+                                       anim);
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_STOP_ANIMATION:
+            if (tr->stop_animation.on_effect_id == effect_id) {
+                effect_remove_by_effect_num(tr->stop_animation.anim_num);
             }
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX:
-            if (! aborting_cutscene && tr->play_sfx.on_effect_id == effect_id) {
+            if ((! aborting_cutscene) && tr->play_sfx.on_effect_id == effect_id) {
                 const struct RAVEN_SFX *sfx = &raven_sfxs[tr->play_sfx.sfx_index];
                 if (tr->play_sfx.loop) {
                     msg_sfx_play_loop(tr->play_sfx.sfx_id, sfx, tr->play_sfx.volume, tr->play_sfx.pitch_shift);

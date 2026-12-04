@@ -15,7 +15,7 @@ static struct GAME_EFFECT *effect_spawn(void)
 }
 
 void effect_spawn_animation(int x, int y, int direction, int layer,
-                            uint16_t set_effect_id, uint16_t set_flag_id,
+                            uint16_t effect_num, uint16_t set_effect_id, uint16_t set_flag_id,
                             const struct RAVEN_SPRITE_ANIMATION *anim)
 {
     struct GAME_EFFECT *effect = effect_spawn();
@@ -25,6 +25,7 @@ void effect_spawn_animation(int x, int y, int direction, int layer,
     effect->y = y;
     effect->direction = direction;
     effect->layer = layer;
+    effect->effect_num = effect_num;
     effect->set_effect_id = set_effect_id;
     effect->set_flag_id = set_flag_id;
     effect->anim.anim = anim;
@@ -46,6 +47,7 @@ void effect_spawn_for_weapon(int x, int y, int direction, int weapon_index)
     effect->y = y - hit_anim->collision.h / 2;
     effect->direction = direction;
     effect->layer = EFFECT_LAYER_DARK;
+    effect->effect_num = 0xffff;
     effect->set_effect_id = 0xffff;
     effect->set_flag_id = 0xffff;
     effect->anim.anim = hit_anim;
@@ -61,6 +63,17 @@ static void remove_effect(int index)
             &game_state.effects[index+1],
             sizeof(struct GAME_EFFECT) * (game_state.num_effects-(index+1)));
     game_state.num_effects--;
+}
+
+void effect_remove_by_effect_num(uint16_t effect_num)
+{
+    for (int index = 0; index < game_state.num_effects; ) {
+        if (game_state.effects[index].effect_num == effect_num) {
+            remove_effect(index);
+        } else {
+            index--;
+        }
+    }
 }
 
 void effect_update_all(void)

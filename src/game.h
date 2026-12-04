@@ -68,6 +68,7 @@ struct GAME_PLAYER {
     int32_t x;
     int32_t y;
     uint16_t health;
+    uint16_t max_health;
     uint8_t hit_frames_left;
     uint8_t state;
     uint8_t direction;
@@ -116,6 +117,7 @@ struct GAME_EFFECT {
     int32_t y;
     uint8_t direction;
     uint8_t layer;
+    uint16_t effect_num;
     uint16_t set_effect_id;
     uint16_t set_flag_id;
     struct GAME_ANIMATION anim;
