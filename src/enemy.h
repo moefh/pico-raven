@@ -6,7 +6,7 @@
 struct RAVEN_ROOM_TRIGGER_INFO;
 
 void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn);
-void enemy_remove_id(uint16_t enemy_id);
+void enemy_remove_by_num(uint16_t enemy_num);
 void enemy_update_all(void);
 
 #endif /* ENEMY_H_FILE */

@@ -14,6 +14,7 @@ enum ENEMY_TYPE {
     ENEMY_TYPE_HOPPER,
     ENEMY_TYPE_FLOATER,
     ENEMY_TYPE_WALL_CLIMBER,
+    ENEMY_TYPE_FALLEN,
 };
 
 enum WALKER_STATE {
@@ -41,6 +42,10 @@ enum FLOATER_STATE {
     FLOATER_STATE_FLOAT,
 };
 
+enum FALLEN_STATE {
+    FALLEN_STATE_SPRAWL,
+};
+
 enum WALL_CLIMBER_STATE {
     WALL_CLIMBER_STATE_WALK,
     WALL_CLIMBER_STATE_LOOK,
@@ -63,6 +68,7 @@ enum ENEMY_ANIM_LOOP {
     ENEMY_ANIM_LOOP_PREP_JUMP,
     ENEMY_ANIM_LOOP_EXPLODE,
     ENEMY_ANIM_LOOP_FLOAT,
+    ENEMY_ANIM_LOOP_SPRAWL,
     ENEMY_ANIM_LOOP_DIE,
 };
 
@@ -219,7 +225,7 @@ static void set_walker_anim_loop(struct GAME_ENEMY *enemy)
 static void init_walker(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    enemy->state = WALKER_STATE_WALK;
+    set_state(enemy, WALKER_STATE_WALK);
 
     struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
     control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
@@ -258,7 +264,7 @@ static void set_chiller_anim_loop(struct GAME_ENEMY *enemy)
 static void init_chiller(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    enemy->state = CHILLER_STATE_LOOK;
+    set_state(enemy, CHILLER_STATE_LOOK);
 
     struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
     control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
@@ -320,7 +326,7 @@ static void set_hopper_anim_loop(struct GAME_ENEMY *enemy)
 static void init_hopper(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    enemy->state = HOPPER_STATE_AMBUSH_WAIT;
+    set_state(enemy, HOPPER_STATE_AMBUSH_WAIT);
 
     struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
     control->dx = 0;
@@ -423,12 +429,7 @@ static void update_hopper(int enemy_index)
 static void init_floater(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    enemy->state = FLOATER_STATE_FLOAT;
-
-    struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
-    control->dx = 0;
-    control->dy = 0;
-    control->wait = enemy->y;
+    set_state(enemy, FLOATER_STATE_FLOAT);
 
     enemy->anim.loop = ENEMY_ANIM_LOOP_FLOAT;
 }
@@ -436,10 +437,9 @@ static void init_floater(int enemy_index)
 static void update_floater(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
 
     static const int8_t float_delta[] = { 0, -1, -2, -2, -1, 0, 1, 2, 2, 1 };
-    enemy->y = control->wait + float_delta[(game_state.frame_counter / 16) % (sizeof(float_delta) / sizeof(*float_delta))];
+    enemy->draw_off_y = float_delta[(game_state.frame_counter / 16) % (sizeof(float_delta)/sizeof(*float_delta))];
 }
 
 /* ================================================================ */
@@ -462,7 +462,7 @@ static void set_wall_climber_anim_loop(struct GAME_ENEMY *enemy)
 static void init_wall_climber(int enemy_index)
 {
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
-    enemy->state = WALL_CLIMBER_STATE_LOOK;
+    set_state(enemy, WALL_CLIMBER_STATE_LOOK);
 
     struct GAME_ENEMY_CONTROL *control = &game_state.enemies_control[enemy_index];
     control->dx = (enemy->direction == RAVEN_DIR_LEFT) ? -0x100 : 0x100;
@@ -561,6 +561,23 @@ static void update_wall_climber(int enemy_index)
 }
 
 /* ================================================================ */
+/* === FALLEN ===================================================== */
+/* ================================================================ */
+
+static void init_fallen(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    set_state(enemy, FALLEN_STATE_SPRAWL);
+    enemy->anim.loop = ENEMY_ANIM_LOOP_SPRAWL;
+}
+
+static void update_fallen(int enemy_index)
+{
+    (void) enemy_index;
+    // nothing to do, he just stays sprawled there!
+}
+
+/* ================================================================ */
 /* ================================================================ */
 /* ================================================================ */
 
@@ -569,12 +586,14 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
     const struct RAVEN_ENEMY *raven_enemy = &raven_enemies[spawn->enemy_spawn.enemy_index];
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
     enemy->enemy_index = spawn->enemy_spawn.enemy_index;
-    enemy->id = spawn->enemy_spawn.enemy_id;
+    enemy->enemy_num = spawn->enemy_spawn.enemy_num;
     enemy->anim.anim = &raven_sprite_animations[raven_enemy->anim_index];
     enemy->health = raven_enemy->health;
     enemy->anim.sprite = &raven_sprites[enemy->anim.anim->sprite_index];
     enemy->x = spawn->x;
     enemy->y = spawn->y;
+    enemy->draw_off_x = 0;
+    enemy->draw_off_y = 0;
     enemy->direction = spawn->enemy_spawn.direction;
     enemy->anim.frame = 0;
     enemy->shadow_enabled = 0;
@@ -588,6 +607,7 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
     case ENEMY_TYPE_HOPPER: init_hopper(enemy_index); break;
     case ENEMY_TYPE_FLOATER: init_floater(enemy_index); break;
     case ENEMY_TYPE_WALL_CLIMBER: init_wall_climber(enemy_index); break;
+    case ENEMY_TYPE_FALLEN: init_fallen(enemy_index); break;
     default: enemy->anim.loop = ENEMY_ANIM_LOOP_STAND; break;
     }
 
@@ -614,6 +634,7 @@ static void update_enemy(int enemy_index)
     case ENEMY_TYPE_HOPPER: update_hopper(enemy_index); break;
     case ENEMY_TYPE_FLOATER: update_floater(enemy_index); break;
     case ENEMY_TYPE_WALL_CLIMBER: update_wall_climber(enemy_index); break;
+    case ENEMY_TYPE_FALLEN: update_fallen(enemy_index); break;
     }
 
     if (enemy->hit_frames_left != 0) enemy->hit_frames_left--;
@@ -633,16 +654,23 @@ static void update_enemy(int enemy_index)
     }
 }
 
-void enemy_remove_id(uint16_t enemy_id)
+void enemy_remove_by_num(uint16_t enemy_num)
 {
-    for (int i = 0; i < game_state.num_enemies; i++) {
+    for (int i = 0; i < game_state.num_enemies; ) {
         struct GAME_ENEMY *enemy = &game_state.enemies[i];
-        if (enemy->id == enemy_id) {
-            memmove(&game_state.enemies[i],
-                    &game_state.enemies[i+1],
-                    sizeof(struct GAME_ENEMY) * (game_state.num_enemies-(i+1)));
+        if (enemy->enemy_num == enemy_num) {
+            if (i+1 < game_state.num_enemies) {
+                int num_move = game_state.num_enemies - (i+1);
+                memmove(&game_state.enemies[i],
+                        &game_state.enemies[i+1],
+                        sizeof(struct GAME_ENEMY) * num_move);
+                memmove(&game_state.enemies_control[i],
+                        &game_state.enemies_control[i+1],
+                        sizeof(struct GAME_ENEMY_CONTROL) * num_move);
+            }
             game_state.num_enemies--;
-            i--;
+        } else {
+            i++;
         }
     }
 }

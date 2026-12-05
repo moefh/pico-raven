@@ -29,6 +29,12 @@ static const uint8_t sprite_shadow_colors[SPRITE_SHADOW_NUM_FRAMES] = {
     //0|(0<<6), 1|(0<<6), 2|(1<<6), 3|(1<<6), 4|(2<<6), 5|(2<<6), 6|(3<<6), 7|(3<<6), // magenta
 };
 
+static int clamp(int val, int min, int max) {
+    if (val < min) return min;
+    if (val > max) return max;
+    return val;
+}
+
 int screen_init(void)
 {
     if (vga_init(&vga_mode_320x240, VGA_PIO_NUM, VGA_PIN_BASE, true) < 0) {
@@ -79,18 +85,12 @@ static void draw_enemies(void)
 {
     for (int i = 0; i < game_state.num_enemies; i++) {
         struct GAME_ENEMY *enemy = &game_state.enemies[i];
+        int x = enemy->anim.sprite_x + enemy->draw_off_x - game_state.screen_x;
+        int y = enemy->anim.sprite_y + enemy->draw_off_y - game_state.screen_y + vga_image_screen.y_min;
         if (enemy->hit_frames_left != 0) {
-            vga_image_draw_frame_mask(enemy->anim.sprite,
-                                      enemy->anim.sprite_frame,
-                                      enemy->anim.sprite_x - game_state.screen_x,
-                                      enemy->anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
-                                      0x07);
+            vga_image_draw_frame_mask(enemy->anim.sprite, enemy->anim.sprite_frame, x, y, 0x07);
         } else {
-            vga_image_draw_frame(enemy->anim.sprite,
-                                 enemy->anim.sprite_frame,
-                                 enemy->anim.sprite_x - game_state.screen_x,
-                                 enemy->anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
-                                 1);
+            vga_image_draw_frame(enemy->anim.sprite, enemy->anim.sprite_frame, x, y, 1);
         }
     }
 }
@@ -234,9 +234,21 @@ static void draw_room(void)
         if (game_state.darkness.radius == 0) {
             memset(vga_screen.lines[GAME_HUD_HEIGHT], 0, vga_screen.width * (vga_screen.height - GAME_HUD_HEIGHT));
         } else {
-            int offset_x = (game_state.player.direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-            int x = game_state.player.char_anim.sprite_x + game_state.player.char_anim.sprite->width/2 + (offset_x>>8);
-            int y = game_state.player.char_anim.sprite_y + game_state.player.char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+            int x = 0;
+            int y = 0;
+            if (game_state.darkness.enemy_index < game_state.num_enemies) {
+                // draw at enemy
+                struct GAME_ENEMY *enemy = &game_state.enemies[game_state.darkness.enemy_index];
+                int offset_x = (enemy->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
+                x = enemy->anim.sprite_x + enemy->anim.sprite->width/2 + (offset_x>>8);
+                y = enemy->anim.sprite_y + enemy->anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+            } else {
+                // draw at player
+                struct GAME_PLAYER *pl = &game_state.player;
+                int offset_x = (pl->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
+                x = pl->char_anim.sprite_x + pl->char_anim.sprite->width/2 + (offset_x>>8);
+                y = pl->char_anim.sprite_y + pl->char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+            }
             if (game_state.darkness.fall_off) {
                 int f = game_state.darkness.fall_off;
                 darkness_shade_between(&game_state.darkness.shape[1], &game_state.darkness.shape[2], x, y, f, f, 2);
@@ -254,21 +266,34 @@ static void draw_room(void)
 static void draw_hud(void)
 {
     memset(vga_screen.framebuffer, 0, vga_screen.width * GAME_HUD_HEIGHT);
+    if (game_state.hud_disabled) { return; }
 
-    if (! game_state.hud_disabled) {
-        // TODO: draw separate cups
-        int health_h = 32 * game_state.player.health / game_state.player.max_health;
-        if (health_h == 0 && game_state.player.health != 0) { health_h = 1; }
-        for (int y = 32 - health_h; y < 32; y++) {
-            memset(vga_screen.lines8[y + 8] + 2, 0x07, 32);
+    const struct GAME_PLAYER *pl = &game_state.player;
+
+    int energy_x = 2;
+    int energy_y = 0;
+    int cup_amount = pl->health & 0x7f;
+    int num_cups = pl->health >> 7;
+    int max_cups = (pl->max_health >> 7) - 1;
+    if (cup_amount == 0 && num_cups > 0) { cup_amount = 0x7f; num_cups--; }
+
+    // meter cup
+    if (cup_amount != 0) {
+        int bar_h = clamp((cup_amount + 1) >> 3, 1, 16);
+        int bar_y = 8 + 16 - bar_h;
+        for (int y = bar_y; y < 24; y++) {
+            memset(vga_screen.lines8[energy_y + y] + energy_x, 0x07, 32);
         }
-        const struct RAVEN_IMAGE *energy = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__METER_CUP];
-        vga_image_draw_frame(energy, 0, 2, 0, 1);
+    }
+    const struct RAVEN_IMAGE *meter_spr = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__METER_CUP];
+    vga_image_draw_frame(meter_spr, 0, energy_x, energy_y, 1);
 
-        const struct RAVEN_IMAGE *explosive = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__EXPLOSIVE];
-        vga_image_draw_frame(explosive, 0, vga_screen.width - explosive->width - 4, 16, 0);
-        font_move(vga_screen.width - explosive->width - 4 - 2*vga_font->w - 1, 20);
-        font_printf("%2d", 3);
+    // tank cups
+    const struct RAVEN_IMAGE *tank_spr = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__TANK_CUP];
+    for (int cup = 0; cup < max_cups; cup++) {
+        int x = 32 + 16 * (cup / 2) + energy_x + 2;
+        int y = 16 - 10 * (cup % 2) + energy_y;
+        vga_image_draw_frame(tank_spr, (cup < num_cups) ? 1 : 0, x, y, 0);
     }
 }
 
@@ -349,12 +374,16 @@ void screen_render_title(void)
 
     // cycle palette
     if (game_state.menus.frame < (1<<spr->bpp)/2 && spr->bpp != 1 && game_state.frame_counter % 4 == 0) {
-        game_state.menus.frame++;
+        if (++game_state.menus.frame == (1<<spr->bpp)/2) {
+            game_state.menus.frame = 0xf0;
+        }
         pal_sprite_cycle_palette(game_state.menus.palette, 1<<spr->bpp, 1);
     }
 
     // draw menu
-    render_menu(&game_menus[GAME_MENU_TITLE], game_state.menus.title_cur_item);
+    if (game_state.menus.frame == 0xf0) {
+        render_menu(&game_menus[GAME_MENU_TITLE], game_state.menus.title_cur_item);
+    }
 
     RUN_PERF(render_us);
 }

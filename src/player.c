@@ -26,6 +26,7 @@ static void update_animation(struct GAME_ANIMATION *anim, struct GAME_PLAYER *pl
     case PLAYER_STATE_CROUCH: anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_CROUCH; break;
     case PLAYER_STATE_FLOAT:  anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_FLOAT;  break;
     case PLAYER_STATE_AWAKEN: anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_AWAKEN; break;
+    case PLAYER_STATE_LOOK:   anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_LOOK;   break;
     case PLAYER_STATE_DEAD:   anim_loop = RAVEN_SPRITE_ANIMATION_BUNNY_LOOP_DEAD;   break;
     }
     anim->loop = anim_loop + ((no_arms) ? PLAYER_NUM_STATES : 0);
@@ -152,6 +153,27 @@ void player_update(void)
     if (pl->hit_frames_left != 0) {
         pl->hit_frames_left--;
     }
+    if (pl->state == PLAYER_STATE_STAND || pl->state == PLAYER_STATE_WALK || pl->state == PLAYER_STATE_CROUCH) {
+        if (plc->dx != 0) {
+            if (plc->dx > 0) {
+                plc->dx -= DX_FLOOR_FRICTION;
+                if (plc->dx < 0) plc->dx = 0;
+            }
+            if (plc->dx < 0) {
+                plc->dx += DX_FLOOR_FRICTION;
+                if (plc->dx > 0) plc->dx = 0;
+            }
+        }
+    } else if (plc->dx != 0) {
+        if (plc->dx > 0) {
+            plc->dx -= DX_AIR_FRICTION;
+            if (plc->dx < 0) plc->dx = 0;
+        }
+        if (plc->dx < 0) {
+            plc->dx += DX_AIR_FRICTION;
+            if (plc->dx > 0) plc->dx = 0;
+        }
+    }
 }
 
 void player_control_init(void)
@@ -198,25 +220,6 @@ void player_control_update(void)
             set_state(pl, PLAYER_STATE_WALK);
         } else if (pl->state == PLAYER_STATE_WALK && ! PAD_HELD(GAMEPAD_RIGHT|GAMEPAD_LEFT)) {
             set_state(pl, PLAYER_STATE_STAND);
-        }
-        if (plc->dx != 0) {
-            if (plc->dx > 0) {
-                plc->dx -= DX_FLOOR_FRICTION;
-                if (plc->dx < 0) plc->dx = 0;
-            }
-            if (plc->dx < 0) {
-                plc->dx += DX_FLOOR_FRICTION;
-                if (plc->dx > 0) plc->dx = 0;
-            }
-        }
-    } else if (plc->dx != 0) {
-        if (plc->dx > 0) {
-            plc->dx -= DX_AIR_FRICTION;
-            if (plc->dx < 0) plc->dx = 0;
-        }
-        if (plc->dx < 0) {
-            plc->dx += DX_AIR_FRICTION;
-            if (plc->dx > 0) plc->dx = 0;
         }
     }
 

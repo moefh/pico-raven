@@ -43,6 +43,7 @@ enum PLAYER_STATE {
     PLAYER_STATE_CROUCH,
     PLAYER_STATE_FLOAT,
     PLAYER_STATE_AWAKEN,
+    PLAYER_STATE_LOOK,
     PLAYER_STATE_DEAD,
     PLAYER_NUM_STATES,
 };
@@ -92,12 +93,14 @@ struct GAME_ENEMY_CONTROL {
 struct GAME_ENEMY {
     int32_t x;
     int32_t y;
+    int8_t draw_off_x;        // offset when drawing
+    int8_t draw_off_y;        // offset when drawing
     uint8_t state;
     uint8_t direction;
     uint8_t shadow_enabled;
     uint8_t hit_frames_left;
     uint16_t health;
-    uint16_t id;              // spawn id
+    uint16_t enemy_num;
     uint16_t enemy_index;     // index for raven_enemies[]
     struct GAME_ANIMATION anim;
 };
@@ -200,10 +203,11 @@ struct GAME_DARKNESS_SHAPE {
 
 struct GAME_DARKNESS {
     bool enabled;
-    uint32_t radius;    // 24.8 fixpoint
-    int16_t offset_x;   // 8.8 fixpoint
-    int16_t offset_y;   // 8.8 fixpoint
+    uint32_t radius;       // 24.8 fixpoint
+    int16_t offset_x;      // 8.8 fixpoint
+    int16_t offset_y;      // 8.8 fixpoint
     uint16_t fall_off;
+    uint16_t enemy_index;  // index for game_state.enemies[] or 0xffff for player
     struct GAME_DARKNESS_SHAPE shape[3];
 };
 
@@ -402,7 +406,11 @@ static inline void game_state_update_enemies(void) { enemy_update_all(); }
 static inline void game_state_update_bullets(void) { bullet_update_all(); }
 static inline void game_state_update_effects(void) { effect_update_all(); }
 
-void game_state_spawn_room_enemies(uint16_t req_flag_id);
+void game_state_place_player_on_spawn(void);
+void game_state_setup_pickup_respawns(void);
+void game_state_spawn_load_room_enemies(void);
+void game_state_activate_load_room_effects(void);
+
 void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
 void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene);
 const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);

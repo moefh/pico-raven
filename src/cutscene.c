@@ -1,6 +1,16 @@
 #include "cutscene.h"
 #include "game.h"
 
+static uint16_t find_enemy(uint16_t enemy_num)
+{
+    for (int i = 0; i < game_state.num_enemies; i++) {
+        if (game_state.enemies[i].enemy_num == enemy_num) {
+            return i;
+        }
+    }
+    return 0xffff;
+}
+
 static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool aborting)
 {
     switch (action->type) {
@@ -17,25 +27,26 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool abo
             return (((anim->frame + loop->frame_adv + 1) >> 8) >= loop->length);
         }
 
-    case RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_DARKNESS:
+    case RAVEN_ROOM_ACTION_TYPE_SET_DARKNESS:
         {
-            uint8_t off_x = action->set_player_darkness.off_x;
-            uint8_t off_y = action->set_player_darkness.off_y;
-            uint8_t fall_off = action->set_player_darkness.fall_off;
-            uint16_t radius = action->set_player_darkness.radius;
+            uint8_t off_x = action->set_darkness.off_x;
+            uint8_t off_y = action->set_darkness.off_y;
+            uint8_t fall_off = action->set_darkness.fall_off;
+            uint16_t radius = action->set_darkness.radius;
             darkness_load_circle(radius, fall_off, off_x, off_y);
+            game_state.darkness.enemy_index = find_enemy(action->set_darkness.enemy_num);
             game_state.darkness.enabled = true;
         }
         return true;
 
-    case RAVEN_ROOM_ACTION_TYPE_MOVE_PLAYER_DARKNESS:
+    case RAVEN_ROOM_ACTION_TYPE_MOVE_DARKNESS:
         {
-            int16_t off_x = action->move_player_darkness.off_x << 8;
-            int16_t off_y = action->move_player_darkness.off_y << 8;
+            int16_t off_x = action->move_darkness.off_x << 8;
+            int16_t off_y = action->move_darkness.off_y << 8;
             game_state.darkness_control.target_offset_x = off_x;
             game_state.darkness_control.target_offset_y = off_y;
 
-            uint16_t speed = action->move_player_darkness.speed;
+            uint16_t speed = action->move_darkness.speed;
             int dx = off_x - game_state.darkness.offset_x;
             int dy = off_y - game_state.darkness.offset_y;
             game_state.darkness_control.delta_offset_x = (dx < 0) ? -speed : (dx > 0) ? speed : 0;
@@ -48,10 +59,10 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool abo
         }
         return true;
 
-    case RAVEN_ROOM_ACTION_TYPE_RESIZE_PLAYER_DARKNESS:
+    case RAVEN_ROOM_ACTION_TYPE_RESIZE_DARKNESS:
         {
-            int32_t radius = action->resize_player_darkness.radius << 8;
-            int32_t speed = action->resize_player_darkness.speed;
+            int32_t radius = action->resize_darkness.radius << 8;
+            int32_t speed = action->resize_darkness.speed;
             int dr = radius - game_state.darkness.radius;
             game_state.darkness_control.target_radius = radius;
             game_state.darkness_control.delta_radius = (dr < 0) ? -speed : (dr > 0) ? speed : 0;
@@ -67,6 +78,10 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool abo
     case RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_STATE:
         game_state.player.state = action->set_player_state.state;
         game_state.player.char_anim.frame = 0;
+        if (action->set_player_state.stop_movement) {
+            game_state.player_control.dx = 0;
+            game_state.player_control.dy = 0;
+        }
         return true;
 
     case RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT:
