@@ -5,7 +5,7 @@
 #define RAVEN_DATA_VGA_BITS_PER_PIXEL 8
 #define RAVEN_DATA_VGA_SYNC_BITS 0xc0
 #define RAVEN_DATA_TILES_PER_WORLD_BLOCK 22
-#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026120600015710
+#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026120600023544
 
 // ================================================================
 // === ASSET IDS
@@ -64848,10 +64848,6 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
     .activate_effect = { 2 }
   },
   {
-    RAVEN_ROOM_ACTION_TYPE_MOVE_DARKNESS,
-    .move_darkness = { 3, -10, 2048 }
-  },
-  {
     RAVEN_ROOM_ACTION_TYPE_RESIZE_DARKNESS,
     .resize_darkness = { 50, 2048 }
   },
@@ -64877,7 +64873,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_MOVE_DARKNESS,
-    .move_darkness = { 3, 4, 128 }
+    .move_darkness = { 3, 0, 180 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_SET_PLAYER_STATE,
@@ -65001,7 +64997,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
 };
 
 static const struct RAVEN_ROOM_CUTSCENE raven_room_cutscenes_west__lab[] = {
-  { 20, raven_room_cutscene_west__lab_0 },
+  { 19, raven_room_cutscene_west__lab_0 },
   { 22, raven_room_cutscene_west__lab_1 },
 };
 
@@ -65395,4 +65391,4 @@ const struct RAVEN_SPRITE_METADATA raven_sprite_metadata[] = {
 
 #endif /* RAVEN_METADATA */
 
-// total data size: 1432760 bytes (47620 saved by sample merging)
+// total data size: 1432746 bytes (47620 saved by sample merging)

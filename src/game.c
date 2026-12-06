@@ -881,6 +881,7 @@ static void advance_pause_screen(void)
         game_state.menus.pause_cur_item = 0;
         RUN_PERF(update_us);
         screen_render();
+        screen_fade(2);
         screen_save_to_scratch(0);
         return;
     }

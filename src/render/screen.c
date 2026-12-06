@@ -418,6 +418,31 @@ void screen_load_from_scratch(void)
     memcpy(vga_screen.framebuffer, draw_frame_arena.data, len);
 }
 
+void screen_fade(int level)
+{
+    int len = vga_screen.width * vga_screen.height;
+    uint32_t *p = vga_screen.framebuffer;
+    switch (level) {
+    case 2:
+        for (int i = len/4; i > 0; i--) {
+            *p = (*p >> 1) & 0x5b5b5b5b;
+            p++;
+        }
+        break;
+
+    case 1:
+        for (int i = len/4; i > 0; i--) {
+            *p = (*p >> 2) & 0x09090909;
+            p++;
+        }
+        break;
+
+    default:
+        memset(p, 0, len);
+        break;
+    }
+}
+
 void screen_fade_from_scratch(int level)
 {
     int len = vga_screen.width * vga_screen.height;
