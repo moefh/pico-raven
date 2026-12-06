@@ -171,8 +171,8 @@ static void screen_follow_cutscene(void)
         int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
         struct GAME_ENEMY *enemy = &game_state.enemies[game_state.darkness.enemy_index];
         int offset_x = (enemy->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-        int x = enemy->anim.sprite_x + enemy->anim.sprite->width/2 + (offset_x>>8);
-        int y = enemy->anim.sprite_y + enemy->anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+        int x = enemy->x + enemy->anim.anim->collision.w/2 + (offset_x>>8);
+        int y = enemy->y + enemy->anim.anim->collision.h/2 + (game_state.darkness.offset_y>>8);
         game_state.screen_x = x - screen_width/2;
         game_state.screen_y = y - screen_height/2;
         limit_screen_scroll();
@@ -692,7 +692,7 @@ bool game_check_enemies_player_collision(void)
                 const struct RAVEN_ENEMY *raven_enemy = &raven_enemies[enemy->enemy_index];
                 int new_health = pl->health - raven_enemy->damage1;
                 pl->health = (new_health < 0) ? 0 : new_health;
-                pl->hit_frames_left = 120;
+                pl->hit_frames_left = GAME_PLAYER_HIT_FRAMES_TOTAL;
                 return true;
             }
         }

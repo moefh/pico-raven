@@ -65,17 +65,32 @@ static void draw_player(void)
         sprite_shadow_draw(game_state.player.char_anim.sprite, sprite_shadow_colors);
     }
 
-    if ((game_state.player.hit_frames_left & 1) == 0) {
-        vga_image_draw_frame(game_state.player.char_anim.sprite,
-                             game_state.player.char_anim.sprite_frame,
-                             game_state.player.char_anim.sprite_x - game_state.screen_x,
-                             game_state.player.char_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
+    struct GAME_ANIMATION *char_anim = &game_state.player.char_anim;
+    struct GAME_ANIMATION *weapon_anim = &game_state.player.weapon_anim;
+    if (game_state.player.hit_frames_left > GAME_PLAYER_HIT_FRAMES_BLINK) {
+        vga_image_draw_frame_mask(char_anim->sprite,
+                                  char_anim->sprite_frame,
+                                  char_anim->sprite_x - game_state.screen_x,
+                                  char_anim->sprite_y - game_state.screen_y + vga_image_screen.y_min,
+                                  0x07);
+        if (game_state.player.weapon_frames_left) {
+            vga_image_draw_frame_mask(weapon_anim->sprite,
+                                 weapon_anim->sprite_frame,
+                                 weapon_anim->sprite_x - game_state.screen_x,
+                                 weapon_anim->sprite_y - game_state.screen_y + vga_image_screen.y_min,
+                                 0x07);
+        }
+    } else if ((game_state.player.hit_frames_left & 1) == 0) {
+        vga_image_draw_frame(char_anim->sprite,
+                             char_anim->sprite_frame,
+                             char_anim->sprite_x - game_state.screen_x,
+                             char_anim->sprite_y - game_state.screen_y + vga_image_screen.y_min,
                              1);
         if (game_state.player.weapon_frames_left) {
-            vga_image_draw_frame(game_state.player.weapon_anim.sprite,
-                                 game_state.player.weapon_anim.sprite_frame,
-                                 game_state.player.weapon_anim.sprite_x - game_state.screen_x,
-                                 game_state.player.weapon_anim.sprite_y - game_state.screen_y + vga_image_screen.y_min,
+            vga_image_draw_frame(weapon_anim->sprite,
+                                 weapon_anim->sprite_frame,
+                                 weapon_anim->sprite_x - game_state.screen_x,
+                                 weapon_anim->sprite_y - game_state.screen_y + vga_image_screen.y_min,
                                  1);
         }
     }
@@ -240,14 +255,14 @@ static void draw_room(void)
                 // draw at enemy
                 struct GAME_ENEMY *enemy = &game_state.enemies[game_state.darkness.enemy_index];
                 int offset_x = (enemy->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-                x = enemy->anim.sprite_x + enemy->anim.sprite->width/2 + (offset_x>>8);
-                y = enemy->anim.sprite_y + enemy->anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+                x = enemy->x + enemy->anim.anim->collision.w/2 + (offset_x>>8);
+                y = enemy->y + enemy->anim.anim->collision.h/2 + (game_state.darkness.offset_y>>8);
             } else {
                 // draw at player
                 struct GAME_PLAYER *pl = &game_state.player;
                 int offset_x = (pl->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-                x = pl->char_anim.sprite_x + pl->char_anim.sprite->width/2 + (offset_x>>8);
-                y = pl->char_anim.sprite_y + pl->char_anim.sprite->height/2 + (game_state.darkness.offset_y>>8);
+                x = pl->x + pl->char_anim.anim->collision.w/2 + (offset_x>>8);
+                y = pl->y + pl->char_anim.anim->collision.h/2 + (game_state.darkness.offset_y>>8);
             }
             if (game_state.darkness.fall_off) {
                 int f = game_state.darkness.fall_off;

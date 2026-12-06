@@ -17,6 +17,9 @@
 #define GAME_DARKNESS_MAX_ROWS 256
 #define GAME_HUD_HEIGHT        32
 
+#define GAME_PLAYER_HIT_FRAMES_TOTAL 120
+#define GAME_PLAYER_HIT_FRAMES_BLINK 114
+
 #define DX_ACCEL          ((int32_t) 0x0e0)
 #define DX_FLOOR_FRICTION ((int32_t) 0x0a0)
 #define DX_AIR_FRICTION   ((int32_t) 0x010)
