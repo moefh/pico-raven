@@ -138,9 +138,9 @@ static void draw_image_line_tr0(uint32_t *screen, const uint32_t *image, int ima
     // TODO: optimize by calculating mask for the used pixels only?
     unsigned int mask = GET_4PIX_TRANSP_MASK(*image);
     switch (image_width%4) {
-    case 1: *screen = (*screen & ((~mask) | 0xffffff00)) | (*image & mask); break;
-    case 2: *screen = (*screen & ((~mask) | 0xffff0000)) | (*image & mask); break;
-    case 3: *screen = (*screen & ((~mask) | 0xff000000)) | (*image & mask); break;
+    case 1: *screen = (*screen & ((~mask) | 0xffffff00)) | (*image & mask & 0x000000ff); break;
+    case 2: *screen = (*screen & ((~mask) | 0xffff0000)) | (*image & mask & 0x0000ffff); break;
+    case 3: *screen = (*screen & ((~mask) | 0xff000000)) | (*image & mask & 0x00ffffff); break;
     }
 }
 
@@ -334,9 +334,9 @@ static void draw_image_line_mask0(uint32_t *screen, const uint32_t *image, int i
     // TODO: optimize by calculating mask for the used pixels only?
     unsigned int mask = GET_4PIX_TRANSP_MASK(*image);
     switch (image_width%4) {
-    case 1: *screen = (*screen & ((~mask) | 0xffffff00)) | (colors & mask); break;
-    case 2: *screen = (*screen & ((~mask) | 0xffff0000)) | (colors & mask); break;
-    case 3: *screen = (*screen & ((~mask) | 0xff000000)) | (colors & mask); break;
+    case 1: *screen = (*screen & ((~mask) | 0xffffff00)) | (colors & mask & 0x000000ff); break;
+    case 2: *screen = (*screen & ((~mask) | 0xffff0000)) | (colors & mask & 0x0000ffff); break;
+    case 3: *screen = (*screen & ((~mask) | 0xff000000)) | (colors & mask & 0x00ffffff); break;
     }
 }
 
