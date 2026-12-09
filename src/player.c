@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdint.h>
 #include <stdbool.h>
 
 #include "player.h"
@@ -7,6 +9,11 @@
 #include "render/sprite_shadow.h"
 
 #include "lib/mem.h"
+
+#define ALT_BUTTON     GAMEPAD_L1
+#define JUMP_BUTTON    GAMEPAD_B
+#define SHOOT_BUTTON   GAMEPAD_A
+#define CONFIRM_BUTTON GAMEPAD_X
 
 static inline void set_state(struct GAME_PLAYER *pl, int state)
 {
@@ -65,11 +72,22 @@ static void set_weapon_sprite_anim(int animation_index)
     }
 }
 
+static const struct RAVEN_PLAYER_CHAR_MOVESET *get_moveset(void)
+{
+    struct GAME_PLAYER *pl = &game_state.player;
+    int moveset_index = pl->player_char->suits[pl->suit_index].moveset1_index;
+    if (moveset_index < pl->player_char->num_movesets) {
+        return &pl->player_char->movesets[moveset_index];
+    }
+    return &pl->player_char->movesets[0];
+}
+
 void player_init(int player_char_id, int suit_index)
 {
     struct GAME_PLAYER *pl = &game_state.player;
     pl->player_char = &raven_player_chars[player_char_id];
     pl->suit_index = suit_index;
+    pl->suit_weapon_index = 0;
     pl->char_anim.anim = &raven_sprite_animations[pl->player_char->suits[suit_index].animation_index];
     pl->char_anim.sprite = &raven_sprites[pl->char_anim.anim->sprite_index];
 
@@ -77,6 +95,7 @@ void player_init(int player_char_id, int suit_index)
     pl->y = 0;
     pl->state = PLAYER_STATE_STAND;
     pl->direction = RAVEN_DIR_RIGHT;
+    memset(pl->ammo, 0, sizeof(pl->ammo));
     pl->weapon_frames_left = 0;
     pl->shoot_wait_frames = 0;
     pl->weapon_index = 0xff;
@@ -98,6 +117,7 @@ void player_update(void)
 {
     struct GAME_PLAYER *pl = &game_state.player;
     struct GAME_PLAYER_CONTROL *plc = &game_state.player_control;
+    const struct RAVEN_PLAYER_CHAR_MOVESET *move = get_moveset();
 
     //printf("update player: at (%ld,%ld), delta=0x(%lx,%lx)=(%ld,%ld)\n", pl->x, pl->y, plc->dx, plc->dy, plc->dx>>8, plc->dy>>8);
     int dx = plc->dx >> 8;
@@ -156,21 +176,21 @@ void player_update(void)
     if (pl->state == PLAYER_STATE_STAND || pl->state == PLAYER_STATE_WALK || pl->state == PLAYER_STATE_CROUCH) {
         if (plc->dx != 0) {
             if (plc->dx > 0) {
-                plc->dx -= DX_FLOOR_FRICTION;
+                plc->dx -= move->dx_floor_friction;
                 if (plc->dx < 0) plc->dx = 0;
             }
             if (plc->dx < 0) {
-                plc->dx += DX_FLOOR_FRICTION;
+                plc->dx += move->dx_floor_friction;
                 if (plc->dx > 0) plc->dx = 0;
             }
         }
     } else if (plc->dx != 0) {
         if (plc->dx > 0) {
-            plc->dx -= DX_AIR_FRICTION;
+            plc->dx -= move->dx_air_friction;
             if (plc->dx < 0) plc->dx = 0;
         }
         if (plc->dx < 0) {
-            plc->dx += DX_AIR_FRICTION;
+            plc->dx += move->dx_air_friction;
             if (plc->dx > 0) plc->dx = 0;
         }
     }
@@ -183,13 +203,63 @@ void player_control_init(void)
     plc->dy = 0;
 }
 
-void player_control_update(void)
+static void control_cycle_suit(void)
 {
     struct GAME_PLAYER *pl = &game_state.player;
-    struct GAME_PLAYER_CONTROL *plc = &game_state.player_control;
 
-    if (PAD_HELD(GAMEPAD_A) || PAD_HELD(GAMEPAD_Y)) {
-        int weapon_index = PAD_HELD(GAMEPAD_A) ? 1 : 0;
+    int cur_suit_index = pl->suit_index;
+    while (42) {
+        pl->suit_index++;
+        if (pl->suit_index >= pl->player_char->num_suits) { pl->suit_index = 0; }
+        if (pl->suit_index == cur_suit_index) { break; }
+        const struct RAVEN_PLAYER_CHAR_SUIT *suit = &pl->player_char->suits[pl->suit_index];
+        if (suit->req_upgrade_id == 0xffff || game_state_has_upgrade(suit->req_upgrade_id)) {
+            const struct RAVEN_SPRITE_ANIMATION *new_anim = &raven_sprite_animations[suit->animation_index];
+            int new_y = pl->y + pl->char_anim.anim->collision.h - new_anim->collision.h;
+            struct COLLISION_RECT rect = {
+                .x = pl->x,
+                .y = new_y,
+                .w = new_anim->collision.w,
+                .h = new_anim->collision.h,
+            };
+            if (! room_tiles_block_rect(&rect)) {
+                pl->y = new_y;
+                pl->weapon_index = 0xff;
+                pl->weapon_frames_left = 0;
+                pl->shoot_now = false;
+                player_set_sprite_anim(suit->animation_index);
+                break;
+            }
+        }
+    }
+}
+
+static void control_cycle_weapon(void)
+{
+    struct GAME_PLAYER *pl = &game_state.player;
+    const struct RAVEN_PLAYER_CHAR_SUIT *suit = &pl->player_char->suits[pl->suit_index];
+
+    if (suit->num_weapon_indices == 0) return;
+    int cur_suit_weapon_index = pl->suit_weapon_index;
+    while (42) {
+        pl->suit_weapon_index++;
+        if (pl->suit_weapon_index >= suit->num_weapon_indices) { pl->suit_weapon_index = 0; }
+        if (pl->suit_weapon_index == cur_suit_weapon_index) { break; }
+        int weapon_index = suit->weapon_indices[pl->suit_weapon_index];
+        const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &pl->player_char->weapons[weapon_index];
+        if (weapon->req_collectable_id == 0xffff || game_state_has_collectable(weapon->req_collectable_id)) {
+            break;
+        }
+    }
+}
+
+static void control_shoot(void)
+{
+    struct GAME_PLAYER *pl = &game_state.player;
+    const struct RAVEN_PLAYER_CHAR_SUIT *suit = &pl->player_char->suits[pl->suit_index];
+
+    if (pl->suit_weapon_index < suit->num_weapon_indices) {
+        int weapon_index = suit->weapon_indices[pl->suit_weapon_index];
         const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &pl->player_char->weapons[weapon_index];
         if (pl->weapon_index != weapon_index) {
             pl->weapon_index = weapon_index;
@@ -204,6 +274,24 @@ void player_control_update(void)
                 pl->shoot_wait_frames = 1;  // will shoot immediatelly below
             }
         }
+    }
+}
+
+void player_control_update(void)
+{
+    struct GAME_PLAYER *pl = &game_state.player;
+    struct GAME_PLAYER_CONTROL *plc = &game_state.player_control;
+    const struct RAVEN_PLAYER_CHAR_MOVESET *move = get_moveset();
+
+    if (PAD_HELD(ALT_BUTTON)) {
+        if (PAD_PRESSED(CONFIRM_BUTTON)) {
+            control_cycle_suit();
+        }
+        if (PAD_PRESSED(SHOOT_BUTTON)) {
+            control_cycle_weapon();
+        }
+    } else if (PAD_HELD(SHOOT_BUTTON)) {
+        control_shoot();
     }
 
     if (pl->shoot_wait_frames > 0) {
@@ -238,24 +326,24 @@ void player_control_update(void)
 
     // limit x speed
     if (PAD_HELD(GAMEPAD_RIGHT)) {
-        plc->dx += DX_ACCEL;
-        if (plc->dx >= DX_MAX) plc->dx = DX_MAX;
+        plc->dx += move->dx_accel;
+        if (plc->dx >= move->dx_max) plc->dx = move->dx_max;
     }
     if (PAD_HELD(GAMEPAD_LEFT)) {
-        plc->dx -= DX_ACCEL;
-        if (plc->dx <= -DX_MAX) plc->dx = -DX_MAX;
+        plc->dx -= move->dx_accel;
+        if (plc->dx <= -move->dx_max) plc->dx = -move->dx_max;
     }
 
     // jump
     if ((pl->state == PLAYER_STATE_STAND || pl->state == PLAYER_STATE_WALK) && PAD_PRESSED(GAMEPAD_B)) {
-        plc->dy = DY_JUMP_START;
+        plc->dy = move->dy_jump_start;
         set_state(pl, PLAYER_STATE_JUMP);
     }
 
     // hold jump / start fall
     if (pl->state == PLAYER_STATE_JUMP) {
         if (PAD_HELD(GAMEPAD_B) && plc->dy < 0) {
-            plc->dy += DY_JUMP_HOLD;
+            plc->dy += move->dy_jump_hold;
         } else {
             set_state(pl, PLAYER_STATE_FALL);
         }
@@ -263,7 +351,7 @@ void player_control_update(void)
 
     // apply gravity
     if (pl->state != PLAYER_STATE_STAND && pl->state != PLAYER_STATE_WALK && pl->state != PLAYER_STATE_CROUCH) {
-        plc->dy += DY_GRAVITY;
+        plc->dy += move->dy_gravity;
     }
-    if (plc->dy >= DY_MAX) plc->dy = DY_MAX;
+    if (plc->dy >= move->dy_max) plc->dy = move->dy_max;
 }

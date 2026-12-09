@@ -20,16 +20,6 @@
 #define GAME_PLAYER_HIT_FRAMES_TOTAL 120
 #define GAME_PLAYER_HIT_FRAMES_BLINK 114
 
-#define DX_ACCEL          ((int32_t) 0x0e0)
-#define DX_FLOOR_FRICTION ((int32_t) 0x0a0)
-#define DX_AIR_FRICTION   ((int32_t) 0x010)
-#define DX_MAX            ((int32_t) 0x500)
-
-#define DY_GRAVITY    ((int32_t) 0x0c0)
-#define DY_MAX        ((int32_t) 0x900)
-#define DY_JUMP_START ((int32_t)-0xa00)
-#define DY_JUMP_HOLD  ((int32_t)-0x060)
-
 enum GAME_RUN_STATE {
     GAME_RUN_STATE_TITLE_SCREEN,
     GAME_RUN_STATE_RUNNING,
@@ -68,17 +58,19 @@ struct GAME_PLAYER_CONTROL {
 
 struct GAME_PLAYER {
     const struct RAVEN_PLAYER_CHAR *player_char;
-    uint16_t suit_index;
     int32_t x;
     int32_t y;
     uint16_t health;
     uint16_t max_health;
+    uint16_t ammo[8];
+    uint8_t suit_index;           // selected suit:   index into player_char->suits[]
+    uint8_t suit_weapon_index;    // selected weapon: index into player_char->suits[suit_index]->weapon_indices[]
     uint8_t hit_frames_left;
     uint8_t state;
     uint8_t direction;
     uint8_t weapon_frames_left;
     uint8_t shoot_wait_frames;
-    uint8_t weapon_index;
+    uint8_t weapon_index;         // shooting weapon: index into player_char->weapons[] or 0xff
     uint8_t shoot_now;
     uint8_t shadow_enabled;
     uint32_t last_shot_frame;

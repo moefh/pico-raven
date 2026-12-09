@@ -110,9 +110,10 @@ void perf_draw_info(void)
 
     if (game_state.display.show_perf >= 2) {
         font_move(10, 20); font_printf("pos  %4ld,%-4ld\n", game_state.player.x, game_state.player.y);
-        font_move(10, 30); font_printf("vel %5ld,%-5ld\n", game_state.player_control.dx, game_state.player_control.dy);
-        font_move(10, 40); font_printf("state %d\n", game_state.player.state);
-        font_move(10, 50); font_printf("frame %d\n", game_state.player.char_anim.frame >> 8);
+        font_move(10, 30); font_printf("spr  %4d,%-4d\n", game_state.player.char_anim.sprite_x, game_state.player.char_anim.sprite_y);
+        font_move(10, 40); font_printf("vel %5ld,%-5ld\n", game_state.player_control.dx, game_state.player_control.dy);
+        font_move(10, 50); font_printf("state %d\n", game_state.player.state);
+        font_move(10, 60); font_printf("frame %d\n", game_state.player.char_anim.frame >> 8);
 
         draw_player_collision();
         draw_joy_buttons(80);

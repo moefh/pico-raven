@@ -11,9 +11,9 @@ int room_tiles_block_rect(struct COLLISION_RECT *rect)
 {
     if (rect->x < 0 || rect->y < 0) { return 1; }
     if (collision_get_room_tile_at(rect->x / TILE_SIZE, rect->y / TILE_SIZE) == TILE_FX_BLOCK) return 1;
-    if (collision_get_room_tile_at((rect->x+rect->w) / TILE_SIZE, rect->y / TILE_SIZE) == TILE_FX_BLOCK) return 1;
-    if (collision_get_room_tile_at(rect->x / TILE_SIZE, (rect->y+rect->h) / TILE_SIZE) == TILE_FX_BLOCK) return 1;
-    if (collision_get_room_tile_at((rect->x+rect->w) / TILE_SIZE, (rect->y+rect->h) / TILE_SIZE) == TILE_FX_BLOCK) return 1;
+    if (collision_get_room_tile_at((rect->x+rect->w-1) / TILE_SIZE, rect->y / TILE_SIZE) == TILE_FX_BLOCK) return 1;
+    if (collision_get_room_tile_at(rect->x / TILE_SIZE, (rect->y+rect->h-1) / TILE_SIZE) == TILE_FX_BLOCK) return 1;
+    if (collision_get_room_tile_at((rect->x+rect->w-1) / TILE_SIZE, (rect->y+rect->h-1) / TILE_SIZE) == TILE_FX_BLOCK) return 1;
     return 0;
 }
 

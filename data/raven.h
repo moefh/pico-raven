@@ -293,6 +293,7 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t width;
             uint16_t height;
             uint16_t interact_prompt_id;
+            uint16_t deny_prompt_id;
             uint16_t set_effect_id;
             uint16_t set_flag_id;
             uint16_t req_flag_id;
@@ -359,18 +360,20 @@ struct RAVEN_ROOM_TRIGGER_INFO {
         } stop_sfx;
         struct {
             uint16_t get_upgrade_id;
+            uint16_t set_effect_id;
             uint16_t req_flag_id;
         } get_upgrade;
         struct {
             uint16_t get_collectable_id;
             uint16_t interact_prompt_id;
+            uint16_t set_effect_id;
             uint16_t req_flag_id;
         } get_collectable;
         struct {
             uint16_t get_pickup_id;
             uint16_t respawn_delay;
-            uint16_t sfx_index;  // raven_sfxs[]
             uint16_t value;
+            uint16_t set_effect_id;
             uint16_t req_flag_id;
         } get_pickup;
         struct {
@@ -440,6 +443,11 @@ struct RAVEN_TILE_ANIMATION {
 struct RAVEN_PLAYER_CHAR_SUIT {
     uint16_t animation_index;  // raven_sprite_animations[]
     uint16_t req_upgrade_id;
+    uint8_t moveset1_index;
+    uint8_t moveset2_index;
+    uint8_t moveset3_index;
+    uint8_t num_weapon_indices;
+    uint8_t weapon_indices[8];
 };
 
 struct RAVEN_PLAYER_CHAR_WEAPON {
@@ -463,14 +471,29 @@ struct RAVEN_PLAYER_CHAR_WEAPON {
     uint8_t shoot_anim_len;
 };
 
+struct RAVEN_PLAYER_CHAR_MOVESET {
+    int16_t dx_accel;
+    int16_t dx_floor_friction;
+    int16_t dx_air_friction;
+    int16_t dx_max;
+    int16_t dy_gravity;
+    int16_t dy_jump_start;
+    int16_t dy_jump_hold;
+    int16_t dy_max;
+};
+
 struct RAVEN_PLAYER_CHAR {
     struct RAVEN_FONT_REF font;
+    uint16_t suits_sprite_index;    // raven_sprites[]
+    uint16_t weapons_sprite_index;  // raven_sprites[]
     uint16_t gamepad_sprite_index;  // raven_sprites[]
     uint16_t health_pickup_id;
     uint16_t num_suits;
     uint16_t num_weapons;
+    uint16_t num_movesets;
     const struct RAVEN_PLAYER_CHAR_SUIT *suits;
     const struct RAVEN_PLAYER_CHAR_WEAPON *weapons;
+    const struct RAVEN_PLAYER_CHAR_MOVESET *movesets;
 };
 
 #endif /* RAVEN_SKIP_STRUCTS_PLAYER_CHAR */

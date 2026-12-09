@@ -8,6 +8,16 @@
 #include "lib/vga_8bit.h"
 #include "lib/mem.h"
 
+#define DX_ACCEL          ((int32_t) 0x0e0)
+#define DX_FLOOR_FRICTION ((int32_t) 0x0a0)
+#define DX_AIR_FRICTION   ((int32_t) 0x010)
+#define DX_MAX            ((int32_t) 0x500)
+
+#define DY_GRAVITY    ((int32_t) 0x0c0)
+#define DY_MAX        ((int32_t) 0x900)
+#define DY_JUMP_START ((int32_t)-0xa00)
+#define DY_JUMP_HOLD  ((int32_t)-0x060)
+
 enum ENEMY_TYPE {
     ENEMY_TYPE_WALKER,
     ENEMY_TYPE_CHILLER,

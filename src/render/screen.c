@@ -283,7 +283,8 @@ static void draw_hud(void)
     memset(vga_screen.framebuffer, 0, vga_screen.width * GAME_HUD_HEIGHT);
     if (game_state.hud_disabled) { return; }
 
-    const struct GAME_PLAYER *pl = &game_state.player;
+    struct GAME_PLAYER *pl = &game_state.player;
+    const struct RAVEN_PLAYER_CHAR_SUIT *suit = &pl->player_char->suits[pl->suit_index];
 
     int energy_x = 2;
     int energy_y = 0;
@@ -310,6 +311,25 @@ static void draw_hud(void)
         int y = 16 - 10 * (cup % 2) + energy_y;
         vga_image_draw_frame(tank_spr, (cup < num_cups) ? 1 : 0, x, y, 0);
     }
+
+    // weapon
+    int weapon_x = vga_screen.width - 64 - 4;
+    int weapon_y = 0;
+    const struct RAVEN_IMAGE *weapon_spr = &raven_sprites[pl->player_char->weapons_sprite_index];
+    int weapon_index = (pl->suit_weapon_index < suit->num_weapon_indices) ? suit->weapon_indices[pl->suit_weapon_index] : -1;
+    vga_image_draw_frame(weapon_spr, weapon_index + 1, weapon_x, weapon_y, 0);
+    if (weapon_index >= 0 && pl->player_char->weapons[weapon_index].ammo_pickup_id != 0xffff) {
+        font_align(FONT_ALIGN_RIGHT);
+        font_move(weapon_x + 28, weapon_y + 20);
+        font_printf("%d", pl->ammo[weapon_index]);
+        font_align(FONT_ALIGN_LEFT);
+    }
+
+    // suit
+    int suit_x = vga_screen.width - 32 - 2;
+    int suit_y = 0;
+    const struct RAVEN_IMAGE *suit_spr = &raven_sprites[pl->player_char->suits_sprite_index];
+    vga_image_draw_frame(suit_spr, pl->suit_index, suit_x, suit_y, 0);
 }
 
 void screen_render(void)
