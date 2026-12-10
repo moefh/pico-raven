@@ -116,23 +116,23 @@ void perf_draw_info(void)
         font_move(10, 60); font_printf("frame %d\n", game_state.player.char_anim.frame >> 8);
 
         draw_player_collision();
-        draw_joy_buttons(80);
 
-        font_move(10, 160); font_printf("mod number: %d", game_state.mod.index);
-        font_move(10, 170); font_printf("mod volume: %03x", game_state.mod.volume);
+        draw_joy_buttons(160);
+
+        font_move(10, 180); font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
         if (game_state.display.msg_mod_event_frames_left) {
-            font_move(10, 180); font_printf("mod event: %d, %d", game_state.mod.event_chan, game_state.mod.event_data);
+            font_move(10, 190); font_printf("mod event: %d, %d", game_state.mod.event_chan, game_state.mod.event_data);
         }
         if (game_state.display.msg_save_frames_left) {
-            font_move(10, 190); font_printf("%s", game_state.display.save_success ? "game saved" : "error saving game");
+            font_move(10, 200); font_printf("%s", game_state.display.save_success ? "game saved" : "error saving game");
         }
         if (game_state.display.msg_load_frames_left) {
-            font_move(10, 200); font_printf("%s", game_state.display.load_success ? "game loaded" : "error loading game");
+            font_move(10, 210); font_printf("%s", game_state.display.load_success ? "game loaded" : "error loading game");
         }
         font_move(10, 226); font_printf("v%llx", get_compilation_timestamp());
     }
 
-    if (game_state.display.show_perf >= 3) {
+    if (game_state.display.show_perf == 3) {
         for (int y = 85; y < 152; y++) memset(vga_screen.lines8[y] + 212, 0, PERF_IMAGE_W - 30);
         font_set_color(PERF_COLOR_VSYNC);    font_move(218,  90); font_printf("vsync    %5lu", game_state.perf.vsync_us);
         font_set_color(PERF_COLOR_RENDER);   font_move(218, 100); font_printf("render   %5lu", game_state.perf.render_us);
@@ -149,5 +149,15 @@ void perf_draw_info(void)
         font_printf("%d", gamepad_state.num_updates);
 
         font_move(160, 226); font_printf("free mem %ld/%ld", sysinfo_heap_free(), sysinfo_heap_total());
+    }
+
+    if (game_state.display.show_perf == 4) {
+        font_move(10, 80); font_print("effects:");
+        for (int i = 0; i < (int) (sizeof(game_state.effect_bits)/sizeof(game_state.effect_bits[0])); i++) {
+            if (i % 5 == 0) {
+                font_move(10, 90 + 10*(i/5));
+            }
+            font_printf("%08lx ", game_state.effect_bits[i]);
+        }
     }
 }

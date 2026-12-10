@@ -117,7 +117,6 @@ struct GAME_EFFECT {
     uint8_t layer;
     uint16_t effect_num;
     uint16_t set_effect_id;
-    uint16_t set_flag_id;
     struct GAME_ANIMATION anim;
 };
 
@@ -276,7 +275,7 @@ struct GAME_STATE {
     uint32_t upgrade_bits;
     uint32_t collectable_bits[8];
     uint32_t flag_bits[8];
-    uint32_t effect_bits[8];
+    uint32_t effect_bits[32];
 };
 
 struct GAMEPAD_STATE {
@@ -365,6 +364,23 @@ static inline bool game_state_has_effect(uint32_t effect_id) {
         return (game_state.effect_bits[index] & (1<<bit)) != 0;
     }
     return false;
+}
+
+static inline bool game_state_meets_flag_reqs(uint32_t req_flag_id, uint32_t deny_flag_id) {
+    return (req_flag_id == 0xffff || game_state_has_flag(req_flag_id)) &&
+        (deny_flag_id == 0xffff || ! game_state_has_flag(deny_flag_id));
+}
+
+static inline bool game_state_meets_effect_req(uint32_t req_effect_id) {
+    return req_effect_id == 0xffff || game_state_has_effect(req_effect_id);
+}
+
+static inline bool game_state_meets_upgrade_req(uint32_t req_upgrade_id) {
+    return req_upgrade_id == 0xffff || game_state_has_upgrade(req_upgrade_id);
+}
+
+static inline bool game_state_meets_collectable_req(uint32_t req_collectable_id) {
+    return req_collectable_id == 0xffff || game_state_has_collectable(req_collectable_id);
 }
 
 static inline void game_state_set_upgrade(uint32_t upgrade_id) {

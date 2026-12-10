@@ -139,29 +139,35 @@ static void draw_room_items(const struct RAVEN_ROOM *room)
 {
     for (int i = 0; i < room->num_triggers; i++) {
         const struct RAVEN_IMAGE *sprite = NULL;
-        const struct RAVEN_ROOM_TRIGGER_INFO *trg = &room->triggers[i];
-        switch (trg->type) {
+        const struct RAVEN_ROOM_TRIGGER_INFO *tr = &room->triggers[i];
+        switch (tr->type) {
         case RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE:
-            if (trg->get_upgrade.get_upgrade_id != 0xffff &&
-                (trg->get_upgrade.req_flag_id == 0xffff || game_state_has_flag(trg->get_upgrade.req_flag_id)) &&
-                ! game_state_has_upgrade(trg->get_upgrade.get_upgrade_id)) {
-                sprite = &raven_sprites[raven_table_upgrades[trg->get_upgrade.get_upgrade_id].sprite_index];
+            if (game_state_meets_flag_reqs(tr->get_upgrade.req_flag_id, tr->get_upgrade.deny_flag_id) &&
+                game_state_meets_effect_req(tr->get_upgrade.req_effect_id) &&
+                tr->get_upgrade.get_upgrade_id != 0xffff &&
+                ! game_state_has_upgrade(tr->get_upgrade.get_upgrade_id)) {
+                sprite = &raven_sprites[raven_table_upgrades[tr->get_upgrade.get_upgrade_id].sprite_index];
             }
             break;
         case RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE:
-            if (trg->get_collectable.get_collectable_id != 0xffff
-                && ! game_state_has_collectable(trg->get_collectable.get_collectable_id)) {
-                sprite = &raven_sprites[raven_table_collectables[trg->get_collectable.get_collectable_id].sprite_index];
+            if (game_state_meets_flag_reqs(tr->get_collectable.req_flag_id, tr->get_collectable.deny_flag_id) &&
+                game_state_meets_effect_req(tr->get_collectable.req_effect_id) &&
+                tr->get_collectable.get_collectable_id != 0xffff
+                && ! game_state_has_collectable(tr->get_collectable.get_collectable_id)) {
+                sprite = &raven_sprites[raven_table_collectables[tr->get_collectable.get_collectable_id].sprite_index];
             }
             break;
         case RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP:
-            if (trg->get_pickup.get_pickup_id != 0xffff && game_state_is_pickup_trigger_enabled(trg->trigger_id)) {
-                sprite = &raven_sprites[raven_table_pickups[trg->get_pickup.get_pickup_id].sprite_index];
+            if (game_state_meets_flag_reqs(tr->get_pickup.req_flag_id, tr->get_pickup.deny_flag_id) &&
+                game_state_meets_effect_req(tr->get_pickup.req_effect_id) &&
+                tr->get_pickup.get_pickup_id != 0xffff &&
+                game_state_is_pickup_trigger_enabled(tr->trigger_id)) {
+                sprite = &raven_sprites[raven_table_pickups[tr->get_pickup.get_pickup_id].sprite_index];
             }
             break;
         }
         if (sprite != NULL) {
-            vga_image_draw_frame(sprite, 0, trg->x - game_state.screen_x, trg->y - game_state.screen_y + vga_image_screen.y_min, 1);
+            vga_image_draw_frame(sprite, 0, tr->x - game_state.screen_x, tr->y - game_state.screen_y + vga_image_screen.y_min, 1);
         }
     }
 }
