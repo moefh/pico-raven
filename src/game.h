@@ -125,26 +125,6 @@ struct GAME_STATE_LED {
     uint8_t state;
 };
 
-struct GAME_STATE_PERF {
-    uint32_t frame_start_us;
-    uint32_t update_us;
-    uint32_t room_fg_us;
-    uint32_t player_us;
-    uint32_t enemies_us;
-    uint32_t room_bg_us;
-    uint32_t render_us;
-    uint32_t vsync_us;
-};
-
-struct GAME_STATE_DISPLAY {
-    uint16_t msg_mod_event_frames_left;
-    uint16_t msg_save_frames_left;
-    uint16_t msg_load_frames_left;
-    uint8_t save_success;
-    uint8_t load_success;
-    uint8_t show_perf;
-};
-
 struct GAME_STATE_ROOM_TRANSITION {
     uint32_t dst_room_id;
     uint32_t src_room_id;
@@ -218,8 +198,6 @@ struct GAME_DARKNESS_CONTROL {
 
 struct GAME_STATE {
     struct GAME_STATE_LED led;
-    struct GAME_STATE_PERF perf;
-    struct GAME_STATE_DISPLAY display;
     struct GAME_STATE_MOD mod;
 
     struct GAME_STATE_MENUS menus;
@@ -284,12 +262,39 @@ struct GAMEPAD_STATE {
     int num_updates;
 };
 
+struct DEBUG_STATE_PERF {
+    uint32_t frame_start_us;
+    uint32_t update_us;
+    uint32_t room_fg_us;
+    uint32_t player_us;
+    uint32_t enemies_us;
+    uint32_t room_bg_us;
+    uint32_t render_us;
+    uint32_t vsync_us;
+};
+
+struct DEBUG_STATE_DISPLAY {
+    uint16_t msg_mod_event_frames_left;
+    uint8_t show_perf;
+};
+
+struct DEBUG_STATE {
+    struct DEBUG_STATE_PERF perf;
+    struct DEBUG_STATE_DISPLAY display;
+};
+
+struct GAME_SETTINGS {
+    uint16_t sfx_volume;   // 8.8 fixpoint
+};
+
 extern struct GAME_STATE game_state;
 extern struct GAMEPAD_STATE gamepad_state;
+extern struct GAME_SETTINGS game_settings;
+extern struct DEBUG_STATE debug_state;
 
-#define RUN_PERF_START()         (game_state.perf.frame_start_us = time_us_32())
+#define RUN_PERF_START()         (debug_state.perf.frame_start_us = time_us_32())
 #define RUN_PERF(name)           RUN_PERF_AT(name, time_us_32())
-#define RUN_PERF_AT(name, time)  (game_state.perf.name = (time) - game_state.perf.frame_start_us)
+#define RUN_PERF_AT(name, time)  (debug_state.perf.name = (time) - debug_state.perf.frame_start_us)
 
 static inline const struct RAVEN_TILE_ANIMATION *get_tile_animation(int index) {
     if (index == 0xffff) { return NULL; }
@@ -422,6 +427,7 @@ void game_state_setup_pickup_respawns(void);
 void game_state_spawn_load_room_enemies(void);
 void game_state_activate_load_room_effects(void);
 
+void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop);
 void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
 void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene);
 const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);

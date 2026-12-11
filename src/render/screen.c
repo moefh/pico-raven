@@ -349,8 +349,7 @@ void screen_render(void)
     draw_room();
     vga_image_screen.y_min = 0;
 
-    perf_update_history(&game_state.perf);
-    if (game_state.display.show_perf) {
+    if (debug_state.display.show_perf) {
         perf_draw_info();
     }
 

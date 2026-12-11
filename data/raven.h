@@ -475,11 +475,16 @@ struct RAVEN_PLAYER_CHAR_SUIT {
 };
 
 struct RAVEN_PLAYER_CHAR_WEAPON {
-    uint16_t shoot_anim_index;       // raven_sprite_animations[]
-    uint16_t shoot_sfx_index;        // raven_sfxs[]
-    uint16_t bullet_anim_index;      // raven_sprite_animations[]
-    uint16_t bullet_hit_anim_index;  // raven_sprite_animations[]
-    uint16_t bullet_hit_sfx_index;   // raven_sfxs[]
+    uint16_t shoot_anim_index;            // raven_sprite_animations[]
+    uint16_t shoot_sfx_index;             // raven_sfxs[]
+    uint16_t shoot_sfx_volume;            // 8.8 fixpoint
+    uint16_t shoot_sfx_pitch_shift;       // 8.8 fixpoint
+
+    uint16_t bullet_anim_index;           // raven_sprite_animations[]
+    uint16_t bullet_hit_anim_index;       // raven_sprite_animations[]
+    uint16_t bullet_hit_sfx_index;        // raven_sfxs[]
+    uint16_t bullet_hit_sfx_volume;       // 8.8 fixpoint
+    uint16_t bullet_hit_sfx_pitch_shift;  // 8.8 fixpoint
 
     uint16_t req_collectable_id;
     uint16_t ammo_pickup_id;

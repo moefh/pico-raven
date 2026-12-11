@@ -29,6 +29,7 @@ static struct PERF_HISTORY {
 static uint32_t update_perf_history_counter(uint32_t x, uint32_t start, uint32_t counter, uint8_t color)
 {
     uint32_t end = counter >> 8;
+    if (end < start) return start;
     if (end > PERF_IMAGE_H-1) end = PERF_IMAGE_H-1;
 
     for (uint32_t y = start; y <= end; y++) {
@@ -37,8 +38,9 @@ static uint32_t update_perf_history_counter(uint32_t x, uint32_t start, uint32_t
     return end;
 }
 
-void perf_update_history(struct GAME_STATE_PERF *perf)
+void perf_update_history(void)
 {
+    struct DEBUG_STATE_PERF *perf = &debug_state.perf;
     uint32_t x = perf_history.pos;
     uint32_t y = 0;
     y = update_perf_history_counter(x, y, perf->update_us,   PERF_COLOR_UPDATE);
@@ -108,38 +110,39 @@ void perf_draw_info(void)
 
     draw_perf_history(vga_screen.width-PERF_IMAGE_W-10, 10);
 
-    if (game_state.display.show_perf >= 2) {
-        font_move(10, 20); font_printf("pos  %4ld,%-4ld\n", game_state.player.x, game_state.player.y);
-        font_move(10, 30); font_printf("spr  %4d,%-4d\n", game_state.player.char_anim.sprite_x, game_state.player.char_anim.sprite_y);
-        font_move(10, 40); font_printf("vel %5ld,%-5ld\n", game_state.player_control.dx, game_state.player_control.dy);
-        font_move(10, 50); font_printf("state %d\n", game_state.player.state);
-        font_move(10, 60); font_printf("frame %d\n", game_state.player.char_anim.frame >> 8);
+    if (debug_state.display.show_perf >= 2) {
+        struct GAME_PLAYER *pl = &game_state.player;
+        struct GAME_PLAYER_CONTROL *plc = &game_state.player_control;
+        font_move(10, 20); font_printf("pos  %4ld,%-4ld\n", pl->x, pl->y);
+        font_move(10, 30); font_printf("spr  %4d,%-4d\n", pl->char_anim.sprite_x, pl->char_anim.sprite_y);
+        font_move(10, 40); font_printf("vel %5ld,%-5ld\n", plc->dx, plc->dy);
+        font_move(10, 50); font_printf("state %d\n", pl->state);
+        font_move(10, 60); font_printf("frame %d\n", pl->char_anim.frame >> 8);
 
         draw_player_collision();
 
-        draw_joy_buttons(160);
-
-        font_move(10, 180); font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
-        if (game_state.display.msg_mod_event_frames_left) {
-            font_move(10, 190); font_printf("mod event: %d, %d", game_state.mod.event_chan, game_state.mod.event_data);
-        }
-        if (game_state.display.msg_save_frames_left) {
-            font_move(10, 200); font_printf("%s", game_state.display.save_success ? "game saved" : "error saving game");
-        }
-        if (game_state.display.msg_load_frames_left) {
-            font_move(10, 210); font_printf("%s", game_state.display.load_success ? "game loaded" : "error loading game");
-        }
         font_move(10, 226); font_printf("v%llx", get_compilation_timestamp());
     }
 
-    if (game_state.display.show_perf == 3) {
+    if (debug_state.display.show_perf == 2) {
+        draw_joy_buttons(160);
+
+        font_move(160, 206);
+        font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
+        if (debug_state.display.msg_mod_event_frames_left) {
+            font_move(10, 190);
+            font_printf("mod event: %d, %d", game_state.mod.event_chan, game_state.mod.event_data);
+        }
+    }
+
+    if (debug_state.display.show_perf == 3) {
         for (int y = 85; y < 152; y++) memset(vga_screen.lines8[y] + 212, 0, PERF_IMAGE_W - 30);
-        font_set_color(PERF_COLOR_VSYNC);    font_move(218,  90); font_printf("vsync    %5lu", game_state.perf.vsync_us);
-        font_set_color(PERF_COLOR_RENDER);   font_move(218, 100); font_printf("render   %5lu", game_state.perf.render_us);
-        font_set_color(PERF_COLOR_ROOM_FG);  font_move(218, 110); font_printf("room_fg  %5lu", game_state.perf.room_fg_us);
-        font_set_color(PERF_COLOR_PLAYER);   font_move(218, 120); font_printf("player   %5lu", game_state.perf.player_us);
-        font_set_color(PERF_COLOR_ROOM_BG);  font_move(218, 130); font_printf("room_bg  %5lu", game_state.perf.room_bg_us);
-        font_set_color(PERF_COLOR_UPDATE);   font_move(218, 140); font_printf("logic    %5lu", game_state.perf.update_us);
+        font_set_color(PERF_COLOR_VSYNC);   font_move(218,  90); font_printf("vsync    %5lu", debug_state.perf.vsync_us);
+        font_set_color(PERF_COLOR_RENDER);  font_move(218, 100); font_printf("render   %5lu", debug_state.perf.render_us);
+        font_set_color(PERF_COLOR_ROOM_FG); font_move(218, 110); font_printf("room_fg  %5lu", debug_state.perf.room_fg_us);
+        font_set_color(PERF_COLOR_PLAYER);  font_move(218, 120); font_printf("player   %5lu", debug_state.perf.player_us);
+        font_set_color(PERF_COLOR_ROOM_BG); font_move(218, 130); font_printf("room_bg  %5lu", debug_state.perf.room_bg_us);
+        font_set_color(PERF_COLOR_UPDATE);  font_move(218, 140); font_printf("logic    %5lu", debug_state.perf.update_us);
         font_set_color(0xff);
 
         font_align(FONT_ALIGN_LEFT);
@@ -151,7 +154,7 @@ void perf_draw_info(void)
         font_move(160, 226); font_printf("free mem %ld/%ld", sysinfo_heap_free(), sysinfo_heap_total());
     }
 
-    if (game_state.display.show_perf == 4) {
+    if (debug_state.display.show_perf == 4) {
         font_move(10, 80); font_print("effects:");
         for (int i = 0; i < (int) (sizeof(game_state.effect_bits)/sizeof(game_state.effect_bits[0])); i++) {
             if (i % 5 == 0) {

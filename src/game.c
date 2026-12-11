@@ -20,11 +20,14 @@
 #include "menu.h"
 #include "savegame.h"
 #include "gamepad.h"
+#include "render/perf.h"
 #include "render/screen.h"
 #include "rooms/default.h"
 
-struct GAMEPAD_STATE gamepad_state;
 struct GAME_STATE game_state;
+struct GAMEPAD_STATE gamepad_state;
+struct GAME_SETTINGS game_settings;
+struct DEBUG_STATE debug_state;
 
 static struct SAVEGAME tmp_savegame;
 static const struct SAVEGAME new_savegame = {
@@ -44,13 +47,18 @@ static const struct SAVEGAME test_savegame = {
     .flags = { 0 },
 };
 
-void game_state_init(void)
+static void game_state_init(void)
 {
     memset(&game_state, 0, sizeof(struct GAME_STATE));
 
-    msg_set_master_volume(0x30);
+    msg_set_master_volume(0x20);
     game_state.mod.index = RAVEN_MOD_ID_BWV_106;
     game_state.mod.volume = 0;
+}
+
+static void game_settings_init(void)
+{
+    game_settings.sfx_volume = 0x10;
 }
 
 static void enter_state_title(void)
@@ -81,6 +89,16 @@ static int clamp(int val, int min, int max) {
     if (val < min) return min;
     if (val > max) return max;
     return val;
+}
+
+void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop)
+{
+    volume = (volume * game_settings.sfx_volume) >> 8;
+    if (loop) {
+        msg_sfx_play_loop(sfx_id, sfx, volume, pitch_shift);
+    } else {
+        msg_sfx_play_once(sfx_id, sfx, volume, pitch_shift);
+    }
 }
 
 const struct RAVEN_ROOM_TRIGGER_INFO *game_get_trigger_from_id(int room_id, int trigger_id)
@@ -168,7 +186,7 @@ static void screen_follow_action(void)
         struct GAME_PLAYER *pl = &game_state.player;
         const struct RAVEN_SPRITE_ANIMATION *anim = pl->char_anim.anim;
         game_state.screen_x = pl->x + anim->collision.w/2 - screen_width/2;
-        game_state.screen_y = pl->y + anim->collision.h - 32 - screen_height/2;
+        game_state.screen_y = pl->y + anim->collision.h - 24 - screen_height/2;
     }
     limit_screen_scroll();
 }
@@ -281,18 +299,13 @@ static void load_game(void)
     if (ret == 0) {
         apply_savegame(&tmp_savegame);
     }
-    game_state.display.load_success = (ret == 0);
-    game_state.display.msg_load_frames_left = 180;
 }
 
 static void save_game(void)
 {
     memset(&tmp_savegame, 0, sizeof(struct SAVEGAME));
     tmp_savegame.room_id = game_state.room_id;
-    int ret = savegame_write(&tmp_savegame, 0);
-    game_state.display.save_success = (ret == 0);
-    game_state.display.msg_save_frames_left = 180;
-    game_state.display.msg_load_frames_left = 0;
+    savegame_write(&tmp_savegame, 0);
 }
 
 static void process_gamepad_input(void)
@@ -315,11 +328,8 @@ static void process_gamepad_input(void)
             game_state.mod.index = (game_state.mod.index+1) % RAVEN_MOD_COUNT;
             msg_mod_play(&raven_mods[game_state.mod.index], game_state.mod.volume>>4, true);
         }
-        if (PAD_PRESSED(GAMEPAD_Y)) {
-            msg_sfx_play_once(0, &raven_sfxs[0], 0x10, 0x3<<10);
-        }
         if (PAD_PRESSED(GAMEPAD_X)) {
-            game_state.display.show_perf = (game_state.display.show_perf + 1) % 5;
+            debug_state.display.show_perf = (debug_state.display.show_perf + 1) % 5;
         }
         if (PAD_PRESSED(GAMEPAD_A)) {
             darkness_load_circle(40, 0, 0, -8);
@@ -351,7 +361,8 @@ static void check_room_triggers(void)
         case RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE:
             if (game_state_meets_flag_reqs(tr->get_upgrade.req_flag_id, tr->get_upgrade.deny_flag_id) &&
                 game_state_meets_effect_req(tr->get_upgrade.req_effect_id) &&
-                tr->get_upgrade.get_upgrade_id != 0xffff) {
+                tr->get_upgrade.get_upgrade_id != 0xffff &&
+                ! game_state_has_upgrade(tr->get_upgrade.get_upgrade_id)) {
                 game_state_set_upgrade(tr->get_upgrade.get_upgrade_id);
                 if (tr->get_upgrade.set_effect_id != 0xffff) {
                     game_state_activate_effect(tr->get_upgrade.set_effect_id, false);
@@ -444,9 +455,9 @@ static void update_game_state(void)
     game_state.prompt.text = NULL;
 
     // advance message display timers
-    if (game_state.display.msg_mod_event_frames_left > 0) game_state.display.msg_mod_event_frames_left--;
-    if (game_state.display.msg_load_frames_left > 0) game_state.display.msg_load_frames_left--;
-    if (game_state.display.msg_save_frames_left > 0) game_state.display.msg_save_frames_left--;
+    if (debug_state.display.msg_mod_event_frames_left > 0) {
+        debug_state.display.msg_mod_event_frames_left--;
+    }
 
     // update character
     struct GAME_PLAYER *pl = &game_state.player;
@@ -474,7 +485,7 @@ static void process_mod_event(uint8_t chan, uint8_t event)
 {
     game_state.mod.event_chan = chan;
     game_state.mod.event_data = event;
-    game_state.display.msg_mod_event_frames_left = 60;
+    debug_state.display.msg_mod_event_frames_left = 60;
 }
 
 static void process_core_messages(void)
@@ -622,12 +633,9 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX:
             if ((! aborting_cutscene) && tr->play_sfx.on_effect_id == effect_id) {
-                const struct RAVEN_SFX *sfx = &raven_sfxs[tr->play_sfx.sfx_index];
-                if (tr->play_sfx.loop) {
-                    msg_sfx_play_loop(tr->play_sfx.sfx_id, sfx, tr->play_sfx.volume, tr->play_sfx.pitch_shift);
-                } else {
-                    msg_sfx_play_once(tr->play_sfx.sfx_id, sfx, tr->play_sfx.volume, tr->play_sfx.pitch_shift);
-                }
+                game_play_sfx(&raven_sfxs[tr->play_sfx.sfx_index],
+                              tr->play_sfx.sfx_id, tr->play_sfx.volume,
+                              tr->play_sfx.pitch_shift, tr->play_sfx.loop);
             }
             break;
 
@@ -939,10 +947,12 @@ static void advance_game_state(void)
 
 void game_main_loop(void)
 {
+    game_settings_init();
     apply_savegame(&new_savegame);
 
     while (true) {
         game_state.frame_counter++;
+        memset(&debug_state.perf, 0, sizeof(debug_state.perf));
         RUN_PERF_START();
 
         // process core 1 messages
@@ -960,5 +970,6 @@ void game_main_loop(void)
 
         vga_swap_buffers(true);
         RUN_PERF(vsync_us);
+        perf_update_history();
     }
 }

@@ -78,7 +78,8 @@ void bullet_update_all(void)
                         .h = enemy->anim.anim->collision.h,
                     };
                     if (collision_rects_intersect(&rect, &enemy_rect)) {
-                        const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &game_state.player.player_char->weapons[bullet->weapon_index];
+                        const struct RAVEN_PLAYER_CHAR *player_char = game_state.player.player_char;
+                        const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &player_char->weapons[bullet->weapon_index];
                         int health = enemy->health - weapon->damage;
                         enemy->health = (health < 0) ? 0 : health;
                         enemy->hit_frames_left = 6;
@@ -95,6 +96,14 @@ void bullet_update_all(void)
         }
 
         if (collided) {
+            const struct RAVEN_PLAYER_CHAR *player_char = game_state.player.player_char;
+            const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &player_char->weapons[bullet->weapon_index];
+            if (weapon->bullet_hit_sfx_index != 0xffff) {
+                game_play_sfx(&raven_sfxs[weapon->bullet_hit_sfx_index], 0,
+                              weapon->bullet_hit_sfx_volume, weapon->bullet_hit_sfx_pitch_shift,
+                              false);
+            }
+
             int x = (bullet->x >> 8) + bullet->anim.anim->collision.w / 2;
             int y = (bullet->y >> 8) + bullet->anim.anim->collision.h / 2;
             effect_spawn_for_weapon(x, y, RAVEN_DIR_RIGHT, bullet->weapon_index);
