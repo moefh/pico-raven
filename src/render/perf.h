@@ -2,6 +2,6 @@
 #define RENDER_PERF_H_FILE
 
 void perf_update_history(void);
-void perf_draw_info(void);
+void perf_render(void);
 
 #endif /* RENDER_PERF_H_FILE */

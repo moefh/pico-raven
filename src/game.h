@@ -17,14 +17,27 @@
 #define GAME_DARKNESS_MAX_ROWS 256
 #define GAME_HUD_HEIGHT        32
 
+#define GAME_FADE_IN_FRAMES_PER_SHADE  6
+#define GAME_FADE_OUT_FRAMES_PER_SHADE 6
+
 #define GAME_PLAYER_HIT_FRAMES_TOTAL 120
 #define GAME_PLAYER_HIT_FRAMES_BLINK 114
 
 enum GAME_RUN_STATE {
-    GAME_RUN_STATE_TITLE_SCREEN,
-    GAME_RUN_STATE_RUNNING,
-    GAME_RUN_STATE_PAUSED,
+    GAME_RUN_STATE_TITLE,
+    GAME_RUN_STATE_GAME_RUN,
+    GAME_RUN_STATE_PAUSE,
+    GAME_RUN_STATE_LOAD,
     GAME_RUN_STATE_ROOM_TRANSITION,
+    GAME_RUN_STATE_FADE_OUT,
+    GAME_RUN_STATE_FADE_IN,
+};
+
+enum GAME_AFTER_RENDER_ACTION {
+    GAME_AFTER_RENDER_ACTION_NOTHING,
+    GAME_AFTER_RENDER_ACTION_CLEAR,
+    GAME_AFTER_RENDER_ACTION_SAVE_TO_SCRATCH,
+    GAME_AFTER_RENDER_ACTION_SAVE_TO_SCRATCH_AND_CLEAR,
 };
 
 enum PLAYER_STATE {
@@ -125,6 +138,16 @@ struct GAME_STATE_LED {
     uint8_t state;
 };
 
+struct GAME_STATE_FADE_IN {
+    uint8_t frame;
+    uint8_t next_run_state;
+};
+
+struct GAME_STATE_FADE_OUT {
+    uint8_t frame;
+    uint8_t next_run_state;
+};
+
 struct GAME_STATE_ROOM_TRANSITION {
     uint32_t dst_room_id;
     uint32_t src_room_id;
@@ -135,9 +158,12 @@ struct GAME_STATE_ROOM_TRANSITION {
     int8_t player_y;   // relative to door
 };
 
-struct GAME_STATE_MENUS {
-    uint8_t title_cur_item;
-    uint8_t pause_cur_item;
+struct GAME_STATE_PAUSE {
+    uint8_t cur_item;
+};
+
+struct GAME_STATE_TITLE {
+    uint8_t cur_item;
     uint8_t palette[16];
     uint8_t frame;
 };
@@ -200,7 +226,10 @@ struct GAME_STATE {
     struct GAME_STATE_LED led;
     struct GAME_STATE_MOD mod;
 
-    struct GAME_STATE_MENUS menus;
+    struct GAME_STATE_TITLE title;
+    struct GAME_STATE_PAUSE pause;
+    struct GAME_STATE_FADE_IN fade_in;
+    struct GAME_STATE_FADE_OUT fade_out;
     struct GAME_STATE_ROOM_TRANSITION room_transition;
 
     struct GAME_CUTSCENE cutscene;
@@ -208,8 +237,12 @@ struct GAME_STATE {
     struct GAME_DARKNESS_CONTROL darkness_control;
 
     int fps_count;
-    unsigned int frame_counter;      // increases every vsync
-    unsigned int game_frame_counter; // won't increase when paused
+    uint32_t frame_counter;         // increases every vsync
+    uint32_t game_frame_counter;    // increases every actual game frame (not while paused, fading, etc.)
+    uint8_t run_state;              // GAME_RUN_STATE_xxx
+    uint8_t render_run_state;       // if != 0xff, render this instead of run_state and save to scratch
+    uint8_t after_render_action;    // GAME_RENDER_ACTION_xxx
+    uint8_t next_run_state;         // if != 0xff, transition to this for the next frame
 
     void (*update_room)(void);
 
@@ -219,16 +252,14 @@ struct GAME_STATE {
     int32_t screen_x;
     int32_t screen_y;
 
-    int32_t run_state;   // GAME_RUN_STATE_xxx
     bool hud_disabled;
 
-    bool has_bb;
     int32_t room_tiles_w;
     int32_t room_tiles_h;
     uint8_t *fg_tiles;
     uint8_t *bg_tiles;
     uint8_t *fx_tiles;
-    uint8_t *bb_tiles;
+    uint8_t *bb_tiles;  // NULL if room gas no bb tiles
     uint8_t tiles[0x10000];
 
     uint32_t enemy_collision_bits[GAME_STATE_MAX_ENEMIES];
@@ -280,6 +311,7 @@ struct DEBUG_STATE_DISPLAY {
 
 struct DEBUG_STATE {
     struct DEBUG_STATE_PERF perf;
+    struct DEBUG_STATE_PERF last_perf;
     struct DEBUG_STATE_DISPLAY display;
 };
 
@@ -422,6 +454,15 @@ static inline void game_state_update_enemies(void) { enemy_update_all(); }
 static inline void game_state_update_bullets(void) { bullet_update_all(); }
 static inline void game_state_update_effects(void) { effect_update_all(); }
 
+void game_state_enter_title(bool fade_out);
+void game_state_enter_game_run(bool is_new_room);
+void game_state_enter_load(bool fade_out);
+void game_state_enter_pause(void);
+void game_state_enter_fade_out(int next_run_state, int from_run_state);
+void game_state_enter_fade_in(int next_run_state);
+void game_state_enter_room_transition(const struct RAVEN_ROOM_TRIGGER_INFO *door);
+
+void game_state_follow_action(void);
 void game_state_place_player_on_spawn(void);
 void game_state_setup_pickup_respawns(void);
 void game_state_spawn_load_room_enemies(void);

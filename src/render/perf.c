@@ -88,6 +88,12 @@ static void draw_joy_buttons(int y)
 
 static void draw_player_collision(void)
 {
+    if ((game_state.run_state != GAME_RUN_STATE_GAME_RUN && game_state.run_state != GAME_RUN_STATE_PAUSE) ||
+        (game_state.darkness.enabled && game_state.darkness.enemy_index != 0xffff)) {
+        // don't draw collision if game not running or player is not the focus
+        return;
+    }
+
     int sx = game_state.player.x - game_state.screen_x;
     int sy = game_state.player.y - game_state.screen_y;
     int w = game_state.player.char_anim.anim->collision.w;
@@ -102,8 +108,10 @@ static void draw_player_collision(void)
     }
 }
 
-void perf_draw_info(void)
+void perf_render(void)
 {
+    if (debug_state.display.show_perf == 0) return;
+
     font_align(FONT_ALIGN_LEFT);
     font_move(10, 10);
     font_printf("%d fps", game_state.fps_count);
@@ -119,13 +127,26 @@ void perf_draw_info(void)
         font_move(10, 50); font_printf("state %d\n", pl->state);
         font_move(10, 60); font_printf("frame %d\n", pl->char_anim.frame >> 8);
 
-        draw_player_collision();
-
         font_move(10, 226); font_printf("v%llx", get_compilation_timestamp());
     }
 
     if (debug_state.display.show_perf == 2) {
+        if (game_state.cutscene.enabled) {
+            font_move(10,  80); font_printf("cutscene %d\n", game_state.cutscene.cutscene_index);
+            font_move(10,  90); font_printf("- action %d\n", game_state.cutscene.action_index);
+            font_move(10, 100); font_printf("- frame  %d\n", game_state.cutscene.action_frame);
+        }
+        if (game_state.darkness.enabled) {
+            font_move(10, 120); font_printf("darkness %ld\n", game_state.darkness.radius>>8);
+            font_move(10, 130); font_printf("- offset %4d,%-4d\n",
+                                            game_state.darkness.offset_x>>8,
+                                            game_state.darkness.offset_y>>8);
+            font_move(10, 140); font_printf("- follow %d\n", game_state.darkness.enemy_index);
+        }
+
         draw_joy_buttons(160);
+
+        draw_player_collision();
 
         font_move(160, 206);
         font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
@@ -137,30 +158,40 @@ void perf_draw_info(void)
 
     if (debug_state.display.show_perf == 3) {
         for (int y = 85; y < 152; y++) memset(vga_screen.lines8[y] + 212, 0, PERF_IMAGE_W - 30);
-        font_set_color(PERF_COLOR_VSYNC);   font_move(218,  90); font_printf("vsync    %5lu", debug_state.perf.vsync_us);
-        font_set_color(PERF_COLOR_RENDER);  font_move(218, 100); font_printf("render   %5lu", debug_state.perf.render_us);
-        font_set_color(PERF_COLOR_ROOM_FG); font_move(218, 110); font_printf("room_fg  %5lu", debug_state.perf.room_fg_us);
-        font_set_color(PERF_COLOR_PLAYER);  font_move(218, 120); font_printf("player   %5lu", debug_state.perf.player_us);
-        font_set_color(PERF_COLOR_ROOM_BG); font_move(218, 130); font_printf("room_bg  %5lu", debug_state.perf.room_bg_us);
-        font_set_color(PERF_COLOR_UPDATE);  font_move(218, 140); font_printf("logic    %5lu", debug_state.perf.update_us);
+        font_set_color(PERF_COLOR_VSYNC);   font_move(218,  90); font_printf("vsync   %6lu", debug_state.last_perf.vsync_us);
+        font_set_color(PERF_COLOR_RENDER);  font_move(218, 100); font_printf("render  %6lu", debug_state.last_perf.render_us);
+        font_set_color(PERF_COLOR_ROOM_FG); font_move(218, 110); font_printf("room_fg %6lu", debug_state.last_perf.room_fg_us);
+        font_set_color(PERF_COLOR_PLAYER);  font_move(218, 120); font_printf("player  %6lu", debug_state.last_perf.player_us);
+        font_set_color(PERF_COLOR_ROOM_BG); font_move(218, 130); font_printf("room_bg %6lu", debug_state.last_perf.room_bg_us);
+        font_set_color(PERF_COLOR_UPDATE);  font_move(218, 140); font_printf("logic   %6lu", debug_state.last_perf.update_us);
         font_set_color(0xff);
 
         font_align(FONT_ALIGN_LEFT);
-        font_move(160, 160);
+        font_move(10, 80);
         font_print("joy updates:");
-        font_move(160 + vga_font->w * (12 + gamepad_state.num_updates), 160);
+        font_move(10 + vga_font->w * (12 + gamepad_state.num_updates), 80);
         font_printf("%d", gamepad_state.num_updates);
 
         font_move(160, 226); font_printf("free mem %ld/%ld", sysinfo_heap_free(), sysinfo_heap_total());
     }
 
     if (debug_state.display.show_perf == 4) {
-        font_move(10, 80); font_print("effects:");
+        font_move(10, 80); font_print("eff_bits");
         for (int i = 0; i < (int) (sizeof(game_state.effect_bits)/sizeof(game_state.effect_bits[0])); i++) {
             if (i % 5 == 0) {
                 font_move(10, 90 + 10*(i/5));
             }
             font_printf("%08lx ", game_state.effect_bits[i]);
         }
+
+        font_move(10, 170); font_print("col_bits");
+        for (int i = 0; i < (int) (sizeof(game_state.collectable_bits)/sizeof(game_state.collectable_bits[0])); i++) {
+            if (i % 4 == 0) {
+                font_move(10 + 6*9, 170 + 10*(i/4));
+            }
+            font_printf("%08lx ", game_state.collectable_bits[i]);
+        }
+
+        font_move(10, 200); font_printf("upg_bits %08lx", game_state.upgrade_bits);
     }
 }

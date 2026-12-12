@@ -59,6 +59,77 @@ int screen_init(void)
     return 0;
 }
 
+// ============================================================================
+// ==== FADE ==================================================================
+// ============================================================================
+
+static void save_screen_to_scratch(void)
+{
+    int len = vga_screen.width * vga_screen.height;
+    memcpy(draw_frame_arena.data, vga_screen.framebuffer, len);
+}
+
+/*
+static void load_screen_from_scratch(void)
+{
+    int len = vga_screen.width * vga_screen.height;
+    memcpy(vga_screen.framebuffer, draw_frame_arena.data, len);
+}
+
+static void fade_screen_framebuffer(int level)
+{
+    int len = vga_screen.width * vga_screen.height;
+    uint32_t *p = vga_screen.framebuffer;
+    switch (level) {
+    case 2:
+        for (int i = len/4; i > 0; i--) {
+            *p = (*p >> 1) & 0x5b5b5b5b;
+            p++;
+        }
+        break;
+
+    case 1:
+        for (int i = len/4; i > 0; i--) {
+            *p = (*p >> 2) & 0x09090909;
+            p++;
+        }
+        break;
+
+    default:
+        memset(p, 0, len);
+        break;
+    }
+}
+*/
+
+static void fade_screen_from_scratch(int level)
+{
+    int len = vga_screen.width * vga_screen.height;
+    uint32_t *src = draw_frame_arena.data;
+    uint32_t *dst = vga_screen.framebuffer;
+    switch (level) {
+    case 2:   // bright
+        for (int i = len/4; i > 0; i--) {
+            *dst++ = (*src++ >> 1) & 0x5b5b5b5b;
+        }
+        break;
+
+    case 1:   // dark
+        for (int i = len/4; i > 0; i--) {
+            *dst++ = (*src++ >> 2) & 0x09090909;
+        }
+        break;
+
+    default:  // black
+        memset(dst, 0, len);
+        break;
+    }
+}
+
+// ============================================================================
+// === RENDER GAME ============================================================
+// ============================================================================
+
 static void draw_player(void)
 {
     if (game_state.player.shadow_enabled) {
@@ -338,23 +409,20 @@ static void draw_hud(void)
     vga_image_draw_frame(suit_spr, pl->suit_index, suit_x, suit_y, 0);
 }
 
-void screen_render(void)
+static void render_game(void)
 {
     mem_clear(&draw_frame_arena);
-    //vga_clear_screen(0);
 
     vga_image_screen.y_min = 0;
     draw_hud();
     vga_image_screen.y_min = GAME_HUD_HEIGHT;
     draw_room();
     vga_image_screen.y_min = 0;
-
-    if (debug_state.display.show_perf) {
-        perf_draw_info();
-    }
-
-    RUN_PERF(render_us);
 }
+
+// ============================================================================
+// ==== RENDER OTHER STATES ===================================================
+// ============================================================================
 
 static void render_menu(const struct GAME_MENU *menu, int cur_option)
 {
@@ -379,115 +447,76 @@ static void render_menu(const struct GAME_MENU *menu, int cur_option)
     font_align(FONT_ALIGN_LEFT);
 }
 
-void screen_render_pause(void)
+static void render_pause(void)
 {
-    // game frame from scratch buffer
-    memcpy(vga_screen.framebuffer, draw_frame_arena.data, vga_screen.width * vga_screen.height);
-
-    // draw menu
-    render_menu(&game_menus[GAME_MENU_PAUSE], game_state.menus.pause_cur_item);
-
-    RUN_PERF(render_us);
+    fade_screen_from_scratch(2);
+    render_menu(&game_menus[GAME_MENU_PAUSE], game_state.pause.cur_item);
 }
 
-void screen_render_title(void)
+static void render_title(void)
 {
     vga_clear_screen(0);
 
     const struct RAVEN_PAL_SPRITE *spr = &raven_pal_sprites[RAVEN_PAL_SPRITE_ID_TITLE];
 
-    if (game_state.menus.frame == 0 && spr->bpp != 1) {
-        game_state.menus.frame = 1;
+    if (game_state.title.frame == 0 && spr->bpp != 1) {
+        game_state.title.frame = 1;
         // prepare palette
         int num_colors = 1 << spr->bpp;
-        memcpy(game_state.menus.palette, spr->palette, num_colors);
+        memcpy(game_state.title.palette, spr->palette, num_colors);
         for (int i = 0; i < num_colors/2; i++) {
-            pal_sprite_cycle_palette(game_state.menus.palette, num_colors, 1);
+            pal_sprite_cycle_palette(game_state.title.palette, num_colors, 1);
         }
-        memset(game_state.menus.palette, 0, num_colors/2);
+        memset(game_state.title.palette, 0, num_colors/2);
     }
 
     // draw title image
     int spr_x = (vga_screen.width - spr->width) / 2;
     int spr_y = (vga_screen.height - spr->height - game_menus[GAME_MENU_TITLE].top) / 2;
-    pal_sprite_draw_frame_with_pal(spr, game_state.menus.palette, 0, spr_x, spr_y);
+    pal_sprite_draw_frame_with_pal(spr, game_state.title.palette, 0, spr_x, spr_y);
 
     // cycle palette
-    if (game_state.menus.frame < (1<<spr->bpp)/2 && spr->bpp != 1 && game_state.frame_counter % 4 == 0) {
-        if (++game_state.menus.frame == (1<<spr->bpp)/2) {
-            game_state.menus.frame = 0xf0;
+    if (game_state.title.frame < (1<<spr->bpp)/2 && spr->bpp != 1 && game_state.frame_counter % 4 == 0) {
+        if (++game_state.title.frame == (1<<spr->bpp)/2) {
+            game_state.title.frame = 0xf0;
         }
-        pal_sprite_cycle_palette(game_state.menus.palette, 1<<spr->bpp, 1);
+        pal_sprite_cycle_palette(game_state.title.palette, 1<<spr->bpp, 1);
     }
 
     // draw menu
-    if (game_state.menus.frame == 0xf0) {
-        render_menu(&game_menus[GAME_MENU_TITLE], game_state.menus.title_cur_item);
+    if (game_state.title.frame == 0xf0) {
+        render_menu(&game_menus[GAME_MENU_TITLE], game_state.title.cur_item);
     }
-
-    RUN_PERF(render_us);
 }
 
-void screen_save_to_scratch(int clear_after)
+static void render_fade_in(void)
 {
-    int len = vga_screen.width * vga_screen.height;
-    memcpy(draw_frame_arena.data, vga_screen.framebuffer, len);
+    fade_screen_from_scratch(game_state.fade_in.frame / GAME_FADE_IN_FRAMES_PER_SHADE + 1);
+}
+
+static void render_fade_out(void)
+{
+    fade_screen_from_scratch(2 - game_state.fade_out.frame / GAME_FADE_OUT_FRAMES_PER_SHADE);
+}
+
+void screen_save_to_scratch(bool clear_after)
+{
+    save_screen_to_scratch();
     if (clear_after) {
-        memset(vga_screen.framebuffer, 0, len);
+        memset(vga_screen.framebuffer, 0, vga_screen.width * vga_screen.height);
     }
 }
 
-void screen_load_from_scratch(void)
+void screen_render(int run_state)
 {
-    int len = vga_screen.width * vga_screen.height;
-    memcpy(vga_screen.framebuffer, draw_frame_arena.data, len);
-}
-
-void screen_fade(int level)
-{
-    int len = vga_screen.width * vga_screen.height;
-    uint32_t *p = vga_screen.framebuffer;
-    switch (level) {
-    case 2:
-        for (int i = len/4; i > 0; i--) {
-            *p = (*p >> 1) & 0x5b5b5b5b;
-            p++;
-        }
-        break;
-
-    case 1:
-        for (int i = len/4; i > 0; i--) {
-            *p = (*p >> 2) & 0x09090909;
-            p++;
-        }
-        break;
-
-    default:
-        memset(p, 0, len);
-        break;
-    }
-}
-
-void screen_fade_from_scratch(int level)
-{
-    int len = vga_screen.width * vga_screen.height;
-    uint32_t *src = draw_frame_arena.data;
-    uint32_t *dst = vga_screen.framebuffer;
-    switch (level) {
-    case 2:
-        for (int i = len/4; i > 0; i--) {
-            *dst++ = (*src++ >> 1) & 0x5b5b5b5b;
-        }
-        break;
-
-    case 1:
-        for (int i = len/4; i > 0; i--) {
-            *dst++ = (*src++ >> 2) & 0x09090909;
-        }
-        break;
-
-    default:
-        memset(dst, 0, len);
-        break;
+    switch (run_state) {
+    case GAME_RUN_STATE_TITLE: render_title(); break;
+    case GAME_RUN_STATE_GAME_RUN: render_game(); break;
+    case GAME_RUN_STATE_PAUSE: render_pause(); break;
+    case GAME_RUN_STATE_FADE_IN: render_fade_in(); break;
+    case GAME_RUN_STATE_FADE_OUT: render_fade_out(); break;
+    case GAME_RUN_STATE_LOAD: vga_clear_screen(0); break;
+    case GAME_RUN_STATE_ROOM_TRANSITION: vga_clear_screen(0); break;
+    default: vga_clear_screen(0xc0); break;
     }
 }

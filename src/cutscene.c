@@ -11,6 +11,9 @@ static uint16_t find_enemy(uint16_t enemy_num)
     return 0xffff;
 }
 
+/*
+ * Return true to immediatelly proceed to the next action.
+ */
 static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool aborting)
 {
     switch (action->type) {
@@ -34,6 +37,7 @@ static bool run_action(const struct RAVEN_ROOM_CUTSCENE_ACTION *action, bool abo
             uint8_t fall_off = action->set_darkness.fall_off;
             uint16_t radius = action->set_darkness.radius;
             darkness_load_circle(radius, fall_off, off_x, off_y);
+            //game_state.darkness.enemy_index = 0xffff;
             game_state.darkness.enemy_index = find_enemy(action->set_darkness.enemy_num);
             game_state.darkness.enabled = true;
         }

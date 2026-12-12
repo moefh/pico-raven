@@ -5,7 +5,7 @@
 #define RAVEN_DATA_VGA_BITS_PER_PIXEL 8
 #define RAVEN_DATA_VGA_SYNC_BITS 0xc0
 #define RAVEN_DATA_TILES_PER_WORLD_BLOCK 22
-#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026121100064847
+#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026121100233319
 
 // ================================================================
 // === ASSET IDS
@@ -66234,7 +66234,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 15, 128, 1162,
-    .enemy_spawn = { 42, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 15, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 15, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 262, 1328,

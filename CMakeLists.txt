@@ -13,6 +13,7 @@ add_compile_options(-Wall -Wextra)
 add_executable(${PROJECT_NAME}
     src/main.c
     src/game.c
+    src/run.c
     src/collision.c
     src/core_msg.c
     src/core1_main.c
