@@ -152,7 +152,7 @@ void perf_render(void)
         font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
         if (debug_state.display.msg_mod_event_frames_left) {
             font_move(10, 190);
-            font_printf("mod event: %d, %d", game_state.mod.event_chan, game_state.mod.event_data);
+            font_printf("mod event: %d", game_state.mod.event_data);
         }
     }
 

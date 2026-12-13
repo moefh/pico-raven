@@ -24,6 +24,8 @@
 #include "render/screen.h"
 #include "rooms/default.h"
 
+static const uint16_t mod_event_effect_ids[] = RAVEN_GAME_MOD_EVENT_EFFECT_IDS;
+
 static int clamp(int val, int min, int max) {
     if (val < min) return min;
     if (val > max) return max;
@@ -499,6 +501,12 @@ void run_game(void)
         }
     } else {
         player_control_update();
+    }
+
+    // activate effects for MOD events (TODO: pause MOD on pause?)
+    if (game_state.mod.event_chan != 0xffff) {
+        game_state_activate_effect(mod_event_effect_ids[game_state.mod.event_data & 0x0f], false);
+        game_state.mod.event_chan = 0xffff;
     }
 
     // update player

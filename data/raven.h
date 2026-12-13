@@ -513,9 +513,14 @@ struct RAVEN_PLAYER_CHAR_MOVESET {
 
 struct RAVEN_PLAYER_CHAR {
     struct RAVEN_FONT_REF font;
-    uint16_t suits_sprite_index;    // raven_sprites[]
-    uint16_t weapons_sprite_index;  // raven_sprites[]
-    uint16_t gamepad_sprite_index;  // raven_sprites[]
+    uint16_t hud_suits_sprite_index;             // raven_sprites[]
+    uint16_t hud_weapons_sprite_index;           // raven_sprites[]
+    uint16_t hud_health_meter_sprite_index;      // raven_sprites[]
+    uint16_t hud_health_tanks_sprite_index;      // raven_sprites[]
+    uint16_t msg_nintendo_gamepad_sprite_index;  // raven_sprites[]
+    uint16_t msg_keyboard_gamepad_sprite_index;  // raven_sprites[]
+    uint16_t msg_psx_gamepad_sprite_index;       // raven_sprites[]
+    uint16_t msg_xbox_gamepad_sprite_index;      // raven_sprites[]
     uint16_t health_pickup_id;
     uint16_t num_suits;
     uint16_t num_weapons;
@@ -560,6 +565,18 @@ struct RAVEN_ROOM_SCRIPT {
 };
 
 #endif /* RAVEN_SKIP_ROOM_SCRIPT */
+
+#ifndef RAVEN_SKIP_STRUCT_GAME_ROOT
+
+struct RAVEN_GAME_ROOT {
+    uint16_t save_game_effect_id;
+    uint16_t mod_event_effect_id;
+    uint16_t player_char_index;
+    uint16_t start_world_index;
+    uint16_t start_room_index;
+};
+
+#endif /* RAVEN_SKIP_STRUCT_GAME_ROOT */
 
 extern const struct RAVEN_FONT raven_fonts[];
 extern const struct RAVEN_PROP_FONT raven_prop_fonts[];

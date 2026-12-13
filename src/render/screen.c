@@ -250,7 +250,7 @@ static void draw_texts(void)
         const struct VGA_IMAGE *sprite = NULL;
         int sprite_frame = 0;
         if (text[0] == '!') {
-            sprite = &raven_sprites[game_state.player.player_char->gamepad_sprite_index];
+            sprite = &raven_sprites[game_state.player.player_char->msg_nintendo_gamepad_sprite_index];
             switch (text[1]) {
             case 'B': sprite_frame = 0; text += 2; break;
             case 'A': sprite_frame = 1; text += 2; break;
@@ -378,11 +378,11 @@ static void draw_hud(void)
             memset(vga_screen.lines8[energy_y + y] + energy_x, 0x07, 32);
         }
     }
-    const struct RAVEN_IMAGE *meter_spr = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__METER_CUP];
+    const struct RAVEN_IMAGE *meter_spr = &raven_sprites[pl->player_char->hud_health_meter_sprite_index];
     vga_image_draw_frame(meter_spr, 0, energy_x, energy_y, 1);
 
     // tank cups
-    const struct RAVEN_IMAGE *tank_spr = &raven_sprites[RAVEN_SPRITE_ID_SCREEN__HEALTH__TANK_CUP];
+    const struct RAVEN_IMAGE *tank_spr = &raven_sprites[pl->player_char->hud_health_tanks_sprite_index];
     for (int cup = 0; cup < max_cups; cup++) {
         int x = 32 + 16 * (cup / 2) + energy_x + 2;
         int y = 16 - 10 * (cup % 2) + energy_y;
@@ -392,7 +392,7 @@ static void draw_hud(void)
     // weapon
     int weapon_x = vga_screen.width - 64 - 4;
     int weapon_y = 0;
-    const struct RAVEN_IMAGE *weapon_spr = &raven_sprites[pl->player_char->weapons_sprite_index];
+    const struct RAVEN_IMAGE *weapon_spr = &raven_sprites[pl->player_char->hud_weapons_sprite_index];
     int weapon_index = (pl->suit_weapon_index < suit->num_weapon_indices) ? suit->weapon_indices[pl->suit_weapon_index] : -1;
     vga_image_draw_frame(weapon_spr, weapon_index + 1, weapon_x, weapon_y, 0);
     if (weapon_index >= 0 && pl->player_char->weapons[weapon_index].ammo_pickup_id != 0xffff) {
@@ -405,7 +405,7 @@ static void draw_hud(void)
     // suit
     int suit_x = vga_screen.width - 32 - 2;
     int suit_y = 0;
-    const struct RAVEN_IMAGE *suit_spr = &raven_sprites[pl->player_char->suits_sprite_index];
+    const struct RAVEN_IMAGE *suit_spr = &raven_sprites[pl->player_char->hud_suits_sprite_index];
     vga_image_draw_frame(suit_spr, pl->suit_index, suit_x, suit_y, 0);
 }
 

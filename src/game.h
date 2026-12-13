@@ -225,16 +225,11 @@ struct GAME_DARKNESS_CONTROL {
 struct GAME_STATE {
     struct GAME_STATE_LED led;
     struct GAME_STATE_MOD mod;
-
     struct GAME_STATE_TITLE title;
     struct GAME_STATE_PAUSE pause;
     struct GAME_STATE_FADE_IN fade_in;
     struct GAME_STATE_FADE_OUT fade_out;
     struct GAME_STATE_ROOM_TRANSITION room_transition;
-
-    struct GAME_CUTSCENE cutscene;
-    struct GAME_DARKNESS darkness;
-    struct GAME_DARKNESS_CONTROL darkness_control;
 
     int fps_count;
     uint32_t frame_counter;         // increases every vsync
@@ -261,6 +256,10 @@ struct GAME_STATE {
     uint8_t *fx_tiles;
     uint8_t *bb_tiles;  // NULL if room gas no bb tiles
     uint8_t tiles[0x10000];
+
+    struct GAME_CUTSCENE cutscene;
+    struct GAME_DARKNESS darkness;
+    struct GAME_DARKNESS_CONTROL darkness_control;
 
     uint32_t enemy_collision_bits[GAME_STATE_MAX_ENEMIES];
     struct GAME_PROMPT prompt;

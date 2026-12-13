@@ -32,8 +32,8 @@ struct DEBUG_STATE debug_state;
 
 static struct SAVEGAME tmp_savegame;
 static const struct SAVEGAME new_savegame = {
-    .room_id = RAVEN_ROOM_ID_WEST__LAB,
-    .player_char_id = RAVEN_PLAYER_CHAR_ID_BUNNETTE,
+    .room_id = RAVEN_GAME_START_ROOM_ID,
+    .player_char_id = RAVEN_GAME_START_PLAYER_CHAR_ID,
     .player_suit_index = 0,
     .upgrades = 0,
     .collectables = { 0 },
@@ -41,7 +41,7 @@ static const struct SAVEGAME new_savegame = {
 };
 static const struct SAVEGAME test_savegame = {
     .room_id = RAVEN_ROOM_ID_TEST__TEST,
-    .player_char_id = RAVEN_PLAYER_CHAR_ID_BUNNETTE,
+    .player_char_id = RAVEN_GAME_START_PLAYER_CHAR_ID,
     .player_suit_index = 0,
     .upgrades = 0,
     .collectables = { 0 },
@@ -55,6 +55,7 @@ static void game_state_init(void)
     msg_set_master_volume(0x20);
     game_state.mod.index = RAVEN_MOD_ID_BWV_106;
     game_state.mod.volume = 0;
+    game_state.mod.event_chan = 0xffff;
 }
 
 static void game_settings_init(void)
