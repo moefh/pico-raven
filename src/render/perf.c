@@ -146,12 +146,18 @@ void perf_render(void)
 
         draw_joy_buttons(160);
 
+        font_move(160, 180); font_printf("master volume: %03x", game_settings.master_volume);
+
         draw_player_collision();
 
         font_move(160, 206);
-        font_printf("mod %d volume %03x", game_state.mod.index, game_state.mod.volume);
+        if (game_state.mod.paused) {
+            font_printf("mod %d paused", game_state.mod.mod_index);
+        } else {
+            font_printf("mod %d volume %03x", game_state.mod.mod_index, game_settings.master_volume);
+        }
         if (debug_state.display.msg_mod_event_frames_left) {
-            font_move(10, 190);
+            font_move(160, 190);
             font_printf("mod event: %d", game_state.mod.event_data);
         }
     }

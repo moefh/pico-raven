@@ -459,32 +459,15 @@ static void render_title(void)
 
     const struct RAVEN_PAL_SPRITE *spr = &raven_pal_sprites[RAVEN_PAL_SPRITE_ID_TITLE];
 
-    if (game_state.title.frame == 0 && spr->bpp != 1) {
-        game_state.title.frame = 1;
-        // prepare palette
-        int num_colors = 1 << spr->bpp;
-        memcpy(game_state.title.palette, spr->palette, num_colors);
-        for (int i = 0; i < num_colors/2; i++) {
-            pal_sprite_cycle_palette(game_state.title.palette, num_colors, 1);
-        }
-        memset(game_state.title.palette, 0, num_colors/2);
-    }
-
     // draw title image
     int spr_x = (vga_screen.width - spr->width) / 2;
     int spr_y = (vga_screen.height - spr->height - game_menus[GAME_MENU_TITLE].top) / 2;
-    pal_sprite_draw_frame_with_pal(spr, game_state.title.palette, 0, spr_x, spr_y);
-
-    // cycle palette
-    if (game_state.title.frame < (1<<spr->bpp)/2 && spr->bpp != 1 && game_state.frame_counter % 4 == 0) {
-        if (++game_state.title.frame == (1<<spr->bpp)/2) {
-            game_state.title.frame = 0xf0;
-        }
-        pal_sprite_cycle_palette(game_state.title.palette, 1<<spr->bpp, 1);
-    }
+    pal_sprite_draw_frame(spr, 0, spr_x, spr_y);
 
     // draw menu
-    if (game_state.title.frame == 0xf0) {
+    if (game_state.title.frame < 20) {
+        game_state.title.frame++;
+    } else {
         render_menu(&game_menus[GAME_MENU_TITLE], game_state.title.cur_item);
     }
 }

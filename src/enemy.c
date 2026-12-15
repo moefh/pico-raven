@@ -25,6 +25,7 @@ enum ENEMY_TYPE {
     ENEMY_TYPE_FLOATER,
     ENEMY_TYPE_WALL_CLIMBER,
     ENEMY_TYPE_FALLEN,
+    ENEMY_TYPE_GENERIC,
 };
 
 enum WALKER_STATE {
@@ -588,6 +589,26 @@ static void update_fallen(int enemy_index)
 }
 
 /* ================================================================ */
+/* === GENERIC ==================================================== */
+/* ================================================================ */
+
+static void init_generic(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+    set_state(enemy, 0);
+    enemy->anim.loop = enemy->state;
+}
+
+static void update_generic(int enemy_index)
+{
+    struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
+
+    // Just set the animation loop to the current state. This enemy
+    // type is meant to be fully controlled by room triggers
+    enemy->anim.loop = enemy->state;
+}
+
+/* ================================================================ */
 /* ================================================================ */
 /* ================================================================ */
 
@@ -618,6 +639,7 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
     case ENEMY_TYPE_FLOATER: init_floater(enemy_index); break;
     case ENEMY_TYPE_WALL_CLIMBER: init_wall_climber(enemy_index); break;
     case ENEMY_TYPE_FALLEN: init_fallen(enemy_index); break;
+    case ENEMY_TYPE_GENERIC: init_generic(enemy_index); break;
     default: enemy->anim.loop = ENEMY_ANIM_LOOP_STAND; break;
     }
 
@@ -645,6 +667,7 @@ static void update_enemy(int enemy_index)
     case ENEMY_TYPE_FLOATER: update_floater(enemy_index); break;
     case ENEMY_TYPE_WALL_CLIMBER: update_wall_climber(enemy_index); break;
     case ENEMY_TYPE_FALLEN: update_fallen(enemy_index); break;
+    case ENEMY_TYPE_GENERIC: update_generic(enemy_index); break;
     }
 
     if (enemy->hit_frames_left != 0) enemy->hit_frames_left--;
@@ -661,6 +684,17 @@ static void update_enemy(int enemy_index)
         game_state.enemy_collision_bits[enemy_index] = (1<<x_start) | (1<<x_end);
     } else {
         game_state.enemy_collision_bits[enemy_index] = 0;
+    }
+}
+
+void enemy_set_state(uint16_t enemy_num, int direction, int state)
+{
+    for (int i = 0; i < game_state.num_enemies; i++) {
+        struct GAME_ENEMY *enemy = &game_state.enemies[i];
+        if (enemy->enemy_num == enemy_num) {
+            set_state(enemy, state);
+            enemy->direction = direction;
+        }
     }
 }
 

@@ -19,6 +19,7 @@ enum CORE_MSG_TYPE {
     CORE1_MSG_TYPE_MOD_PLAY,
     CORE1_MSG_TYPE_MOD_STOP,
     CORE1_MSG_TYPE_MOD_SET_VOLUME,
+    CORE1_MSG_TYPE_MOD_SET_PAUSED,
 };
 
 struct CORE_MSG_HEADER {
@@ -84,6 +85,11 @@ struct CORE1_MSG_MOD_SET_VOLUME {
     uint16_t volume; // 8.8 fixed point
 };
 
+struct CORE1_MSG_MOD_SET_PAUSED {
+    struct CORE_MSG_HEADER msg_header;
+    uint8_t paused;
+};
+
 struct CORE1_MSG_MOD_STOP {
     struct CORE_MSG_HEADER msg_header;
 };
@@ -100,6 +106,7 @@ union CORE_MSG {
     struct CORE1_MSG_MOD_PLAY mod_play;
     struct CORE1_MSG_MOD_STOP mod_stop;
     struct CORE1_MSG_MOD_SET_VOLUME mod_set_volume;
+    struct CORE1_MSG_MOD_SET_PAUSED mod_set_paused;
 };
 
 void core_msg_init(void);
@@ -120,6 +127,7 @@ void msg_sfx_set_volume(uint16_t sfx_id, uint16_t volume);
 void msg_mod_play(const struct MOD_DATA *mod, uint16_t volume, bool loop);
 void msg_mod_stop(void);
 void msg_mod_set_volume(uint16_t volume);
+void msg_mod_set_paused(uint8_t paused);
 
 // =======================================================
 // === core1 -> core0:

@@ -184,21 +184,24 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_DOOR,
    RAVEN_ROOM_TRIGGER_TYPE_PLAYER_SPAWN,
    RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN,
+   RAVEN_ROOM_TRIGGER_TYPE_SET_ENEMY_STATE,
+   RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY,
    RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON,
    RAVEN_ROOM_TRIGGER_TYPE_DETECTOR_BUTTON,
    RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES,
    RAVEN_ROOM_TRIGGER_TYPE_DISABLE_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES,
-   RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX,
+   RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD,
+   RAVEN_ROOM_TRIGGER_TYPE_PAUSE_MOD,
+   RAVEN_ROOM_TRIGGER_TYPE_STOP_MOD,
    RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP,
-   RAVEN_ROOM_TRIGGER_TYPE_ON_LOAD_ROOM,
    RAVEN_ROOM_TRIGGER_TYPE_SET_EFFECT,
    RAVEN_ROOM_TRIGGER_TYPE_SET_FLAG,
    RAVEN_ROOM_TRIGGER_TYPE_SAVE_GAME,
@@ -295,6 +298,16 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t deny_flag_id;
         } enemy_spawn;
         struct {
+            uint16_t enemy_num;
+            uint8_t direction;
+            uint8_t state;
+            uint16_t on_effect_id;
+        } set_enemy_state;
+        struct {
+            uint16_t enemy_num;
+            uint16_t on_effect_id;
+        } remove_enemy;
+        struct {
             uint16_t width;
             uint16_t height;
             uint16_t interact_prompt_id;
@@ -329,10 +342,6 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t on_effect_id;
         } change_tiles;
         struct {
-            uint16_t enemy_num;
-            uint16_t on_effect_id;
-        } remove_enemy;
-        struct {
             uint16_t anim_index;  // raven_sprite_animations[]
             uint16_t anim_num;
             uint8_t direction;
@@ -362,6 +371,19 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t sfx_id;
             uint16_t on_effect_id;
         } stop_sfx;
+        struct {
+            uint16_t mod_index;  // raven_mods[]
+            uint16_t volume;
+            uint8_t loop;
+            uint16_t on_effect_id;
+        } play_mod;
+        struct {
+            uint8_t pause;
+            uint16_t on_effect_id;
+        } pause_mod;
+        struct {
+            uint16_t on_effect_id;
+        } stop_mod;
         struct {
             uint16_t get_upgrade_id;
             uint16_t set_effect_id;

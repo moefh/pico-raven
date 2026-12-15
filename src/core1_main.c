@@ -98,6 +98,13 @@ static void process_message(union CORE_MSG *msg)
         }
         return;
 
+    case CORE1_MSG_TYPE_MOD_SET_PAUSED:
+        {
+            struct CORE1_MSG_MOD_SET_PAUSED *m = &msg->mod_set_paused;
+            mod_play_set_paused(m->paused);
+        }
+        return;
+
     default:
         printf("ERROR processing message: invalid messaged type %d\n", msg->msg_header.type);
         return;

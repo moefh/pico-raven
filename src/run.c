@@ -115,6 +115,14 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             }
             break;
 
+        case RAVEN_ROOM_TRIGGER_TYPE_SET_ENEMY_STATE:
+            if (tr->set_enemy_state.on_effect_id == effect_id) {
+                enemy_set_state(tr->set_enemy_state.enemy_num,
+                                tr->set_enemy_state.direction,
+                                tr->set_enemy_state.state);
+            }
+            break;
+
         case RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY:
             if (tr->remove_enemy.on_effect_id == effect_id) {
                 enemy_remove_by_num(tr->remove_enemy.enemy_num);
@@ -159,8 +167,27 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX:
-            if (tr->play_sfx.on_effect_id == effect_id) {
-                msg_sfx_stop(tr->play_sfx.sfx_id);
+            if (tr->stop_sfx.on_effect_id == effect_id) {
+                msg_sfx_stop(tr->stop_sfx.sfx_id);
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD:
+            if (tr->play_mod.on_effect_id == effect_id) {
+                game_play_mod(&raven_mods[tr->play_mod.mod_index],
+                              tr->play_mod.volume, tr->play_mod.loop);
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_PAUSE_MOD:
+            if (tr->pause_mod.on_effect_id == effect_id) {
+                msg_mod_set_paused(tr->pause_mod.pause);
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_STOP_MOD:
+            if (tr->stop_mod.on_effect_id == effect_id) {
+                msg_mod_stop();
             }
             break;
 
@@ -283,14 +310,8 @@ void game_state_setup_pickup_respawns(void)
 
 void game_state_activate_load_room_effects(void)
 {
-    const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
-    for (int tr_index = 0; tr_index < room->num_triggers; tr_index++) {
-        const struct RAVEN_ROOM_TRIGGER_INFO *tr = &room->triggers[tr_index];
-        if (tr->type == RAVEN_ROOM_TRIGGER_TYPE_ON_LOAD_ROOM &&
-            tr->on_load_room.set_effect_id != 0xffff &&
-            game_state_meets_flag_reqs(tr->on_load_room.req_flag_id, tr->on_load_room.deny_flag_id)) {
-            game_state_activate_effect(tr->on_load_room.set_effect_id, false);
-        }
+    if (RAVEN_GAME_LOAD_ROOM_EFFECT_ID != 0xffff) {
+        game_state_activate_effect(RAVEN_GAME_LOAD_ROOM_EFFECT_ID, false);
     }
     if (game_state.cutscene.enabled) {
         // allow the cutscene to run for one frame to avoid rendering
@@ -313,16 +334,6 @@ void game_state_spawn_load_room_enemies(void)
                 enemy_init(enemy_index, tr);
             }
         }
-    }
-}
-
-void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop)
-{
-    volume = (volume * game_settings.sfx_volume) >> 8;
-    if (loop) {
-        msg_sfx_play_loop(sfx_id, sfx, volume, pitch_shift);
-    } else {
-        msg_sfx_play_once(sfx_id, sfx, volume, pitch_shift);
     }
 }
 
@@ -487,6 +498,11 @@ void run_game(void)
 {
     game_state.game_frame_counter++;
     game_state.prompt.text = NULL;
+
+    if (game_state.mod.paused) {
+        game_state.mod.paused = false;
+        msg_mod_set_paused(0);
+    }
 
     if (PAD_PRESSED(GAMEPAD_START)) {
         // may be overriden by a door transition:

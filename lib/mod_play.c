@@ -72,6 +72,8 @@ struct PLAY_STATE {
 
     mod_play_event_callback event_callback; // registered function to be called on F8 effect
     void *event_callback_data;              // registered callback data
+
+    uint8_t paused;
 };
 
 static struct PLAY_STATE state;
@@ -491,9 +493,9 @@ static void play_samples(int16_t *out, unsigned int n_samples)
 
 int mod_play_step(int16_t *out, unsigned int len)
 {
-    if (! state.mod) {
+    if (! state.mod || state.paused) {
         memset(out, 0, sizeof(int16_t) * len);
-        return 1;
+        return ! state.mod;
     }
 
     unsigned int samples_left_to_play = len;
@@ -523,6 +525,7 @@ void mod_play_start(const struct MOD_DATA *mod_data, int loop)
     if (mod_data->num_channels > MOD_MAX_CHANNELS) return;
 
     state.mod = mod_data;
+    state.paused = 0;
 
     // MOD_REF_CLOCK/(2*out_frequency) in 20.12 fixed point:
     state.sample_advance_factor = (((((uint32_t)MOD_REF_CLOCK)/2)<<10) / state.out_frequency)<<2;
@@ -542,6 +545,11 @@ void mod_play_start(const struct MOD_DATA *mod_data, int loop)
 
     reset_channels();
     start_row();
+}
+
+void mod_play_set_paused(uint8_t paused)
+{
+    state.paused = paused;
 }
 
 void mod_play_set_event_callback(mod_play_event_callback callback, void *callback_data)

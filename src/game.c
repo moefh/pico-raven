@@ -40,7 +40,7 @@ static const struct SAVEGAME new_savegame = {
     .flags = { 0 },
 };
 static const struct SAVEGAME test_savegame = {
-    .room_id = RAVEN_ROOM_ID_TEST__TEST,
+    .room_id = RAVEN_ROOM_ID_TEST__HUB,
     .player_char_id = RAVEN_GAME_START_PLAYER_CHAR_ID,
     .player_suit_index = 0,
     .upgrades = 0,
@@ -48,50 +48,23 @@ static const struct SAVEGAME test_savegame = {
     .flags = { 0 },
 };
 
+// =======================================================================
+// === INTERNAL FUNCTIONS ================================================
+// =======================================================================
+
 static void game_state_init(void)
 {
     memset(&game_state, 0, sizeof(struct GAME_STATE));
 
-    msg_set_master_volume(0x20);
-    game_state.mod.index = RAVEN_MOD_ID_BWV_106;
-    game_state.mod.volume = 0;
+    msg_set_master_volume(game_settings.master_volume);
     game_state.mod.event_chan = 0xffff;
 }
 
 static void game_settings_init(void)
 {
-    game_settings.sfx_volume = 0x10;
-}
-
-static void limit_screen_scroll(void)
-{
-    int32_t screen_width = vga_screen.width;
-    int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
-    if (game_state.screen_x < 0) game_state.screen_x = 0;
-    if (game_state.screen_y < 0) game_state.screen_y = 0;
-    if (game_state.screen_x > game_state.room_w - screen_width) game_state.screen_x = game_state.room_w - screen_width;
-    if (game_state.screen_y > game_state.room_h - screen_height) game_state.screen_y = game_state.room_h - screen_height;
-}
-
-void game_state_follow_action(void)
-{
-    int32_t screen_width = vga_screen.width;
-    int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
-
-    if (game_state.cutscene.enabled && game_state.darkness.enabled && game_state.darkness.enemy_index < game_state.num_enemies) {
-        struct GAME_ENEMY *enemy = &game_state.enemies[game_state.darkness.enemy_index];
-        int offset_x = (enemy->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
-        int x = enemy->x + enemy->anim.anim->collision.w/2 + (offset_x>>8);
-        int y = enemy->y + enemy->anim.anim->collision.h/2 + (game_state.darkness.offset_y>>8);
-        game_state.screen_x = x - screen_width/2;
-        game_state.screen_y = y - screen_height/2;
-    } else {
-        struct GAME_PLAYER *pl = &game_state.player;
-        const struct RAVEN_SPRITE_ANIMATION *anim = pl->char_anim.anim;
-        game_state.screen_x = pl->x + anim->collision.w/2 - screen_width/2;
-        game_state.screen_y = pl->y + anim->collision.h - 24 - screen_height/2;
-    }
-    limit_screen_scroll();
+    game_settings.master_volume = 0x06;
+    game_settings.sfx_volume = 0x20;
+    game_settings.mod_volume = 0x18;
 }
 
 const struct RAVEN_ROOM_TRIGGER_INFO *game_get_trigger_from_id(int room_id, int trigger_id)
@@ -207,7 +180,6 @@ static void apply_savegame(const struct SAVEGAME *savegame)
     player_control_init();
     load_room(savegame->room_id);
     game_state_follow_action();
-    msg_mod_play(&raven_mods[game_state.mod.index], game_state.mod.volume>>4, true);
 }
 
 static void load_game(void)
@@ -229,16 +201,12 @@ static void process_gamepad_input(void)
 {
     if (PAD_HELD(GAMEPAD_L2) && PAD_HELD(GAMEPAD_R2)) {
         if (PAD_HELD(GAMEPAD_L1)) {
-            game_state.mod.volume = (game_state.mod.volume > 1) ? game_state.mod.volume - 1 : 0;
-            msg_mod_set_volume(game_state.mod.volume>>4);
+            game_settings.master_volume = (game_settings.master_volume>1) ? game_settings.master_volume-1 : 0;
+            msg_set_master_volume(game_settings.master_volume);
         }
         if (PAD_HELD(GAMEPAD_R1)) {
-            game_state.mod.volume = (game_state.mod.volume < 0x100) ? game_state.mod.volume + 1 : 0x100;
-            msg_mod_set_volume(game_state.mod.volume>>4);
-        }
-        if (PAD_PRESSED(GAMEPAD_UP)) {
-            game_state.mod.index = (game_state.mod.index+1) % RAVEN_MOD_COUNT;
-            msg_mod_play(&raven_mods[game_state.mod.index], game_state.mod.volume>>4, true);
+            game_settings.master_volume = (game_settings.master_volume<0x100) ? game_settings.master_volume+1 : 0x100;
+            msg_set_master_volume(game_settings.master_volume);
         }
         if (PAD_PRESSED(GAMEPAD_X)) {
             debug_state.display.show_perf = (debug_state.display.show_perf + 1) % 5;
@@ -308,6 +276,57 @@ static void blink_led(void)
 }
 
 // =======================================================================
+// === PUBLIC FUNCTIONS ==================================================
+// =======================================================================
+
+static void limit_screen_scroll(void)
+{
+    int32_t screen_width = vga_screen.width;
+    int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
+    if (game_state.screen_x < 0) game_state.screen_x = 0;
+    if (game_state.screen_y < 0) game_state.screen_y = 0;
+    if (game_state.screen_x > game_state.room_w - screen_width) game_state.screen_x = game_state.room_w - screen_width;
+    if (game_state.screen_y > game_state.room_h - screen_height) game_state.screen_y = game_state.room_h - screen_height;
+}
+
+void game_state_follow_action(void)
+{
+    int32_t screen_width = vga_screen.width;
+    int32_t screen_height = vga_screen.height - GAME_HUD_HEIGHT;
+
+    if (game_state.cutscene.enabled && game_state.darkness.enabled && game_state.darkness.enemy_index < game_state.num_enemies) {
+        struct GAME_ENEMY *enemy = &game_state.enemies[game_state.darkness.enemy_index];
+        int offset_x = (enemy->direction == 0) ? game_state.darkness.offset_x : -game_state.darkness.offset_x;
+        int x = enemy->x + enemy->anim.anim->collision.w/2 + (offset_x>>8);
+        int y = enemy->y + enemy->anim.anim->collision.h/2 + (game_state.darkness.offset_y>>8);
+        game_state.screen_x = x - screen_width/2;
+        game_state.screen_y = y - screen_height/2;
+    } else {
+        struct GAME_PLAYER *pl = &game_state.player;
+        const struct RAVEN_SPRITE_ANIMATION *anim = pl->char_anim.anim;
+        game_state.screen_x = pl->x + anim->collision.w/2 - screen_width/2;
+        game_state.screen_y = pl->y + anim->collision.h - 24 - screen_height/2;
+    }
+    limit_screen_scroll();
+}
+
+void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop)
+{
+    volume = (volume * game_settings.sfx_volume) >> 8;
+    if (loop) {
+        msg_sfx_play_loop(sfx_id, sfx, volume, pitch_shift);
+    } else {
+        msg_sfx_play_once(sfx_id, sfx, volume, pitch_shift);
+    }
+}
+
+void game_play_mod(const struct MOD_DATA *mod, int volume, int loop)
+{
+    volume = (volume * game_settings.mod_volume) >> 8;
+    msg_mod_play(mod, volume, loop);
+}
+
+// =======================================================================
 // === RUN STATES ========================================================
 // =======================================================================
 
@@ -324,6 +343,11 @@ void game_state_enter_title(bool fade_out)
 
 static void update_title(void)
 {
+    if (! game_state.mod.paused) {
+        game_state.mod.paused = true;
+        msg_mod_set_paused(1);
+    }
+
     if (menu_control(&game_state.title.cur_item, GAME_MENU_TITLE)) {
         switch (game_state.title.cur_item) {
         case 0:
@@ -364,6 +388,11 @@ void game_state_enter_pause(void)
 
 static void update_pause(void)
 {
+    if (! game_state.mod.paused) {
+        game_state.mod.paused = true;
+        msg_mod_set_paused(1);
+    }
+
     if (PAD_PRESSED(GAMEPAD_START)) {
         game_state_enter_game_run(false);
     }
@@ -492,7 +521,6 @@ static void render_game(void)
 void game_main_loop(void)
 {
     game_settings_init();
-    //apply_savegame(&new_savegame);
     game_state.next_run_state = GAME_RUN_STATE_TITLE;
 
     while (true) {

@@ -169,8 +169,8 @@ struct GAME_STATE_TITLE {
 };
 
 struct GAME_STATE_MOD {
-    uint16_t index;
-    uint16_t volume;
+    uint16_t mod_index;  // raven_mods[]
+    bool paused;
     uint16_t event_chan;
     uint16_t event_data;
 };
@@ -315,7 +315,9 @@ struct DEBUG_STATE {
 };
 
 struct GAME_SETTINGS {
-    uint16_t sfx_volume;   // 8.8 fixpoint
+    uint16_t master_volume; // 8.8 fixpoint
+    uint16_t sfx_volume;    // 8.8 fixpoint
+    uint16_t mod_volume;    // 8.8 fixpoint
 };
 
 extern struct GAME_STATE game_state;
@@ -468,6 +470,7 @@ void game_state_spawn_load_room_enemies(void);
 void game_state_activate_load_room_effects(void);
 
 void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop);
+void game_play_mod(const struct MOD_DATA *mod, int volume, int loop);
 void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
 void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene);
 const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);

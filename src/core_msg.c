@@ -120,6 +120,14 @@ void msg_mod_set_volume(uint16_t volume)
   send_to_core1(&msg);
 }
 
+void msg_mod_set_paused(uint8_t paused)
+{
+  union CORE_MSG msg;
+  msg.msg_header.type       = CORE1_MSG_TYPE_MOD_SET_PAUSED;
+  msg.mod_set_paused.paused = paused;
+  send_to_core1(&msg);
+}
+
 void msg_mod_stop(void)
 {
   union CORE_MSG msg;
