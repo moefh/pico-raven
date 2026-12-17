@@ -197,7 +197,7 @@ static void draw_effects(int layer)
 {
     for (int i = 0; i < game_state.num_effects; i++) {
         struct GAME_EFFECT *effect = &game_state.effects[i];
-        if (effect->layer != layer) continue;
+        if (effect->layer != layer || (effect->flags & EFFECT_FLAG_HIDE) != 0) continue;
         vga_image_draw_frame(effect->anim.sprite,
                              effect->anim.sprite_frame,
                              effect->anim.sprite_x - game_state.screen_x,

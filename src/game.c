@@ -62,9 +62,9 @@ static void game_state_init(void)
 
 static void game_settings_init(void)
 {
-    game_settings.master_volume = 0x06;
-    game_settings.sfx_volume = 0x20;
-    game_settings.mod_volume = 0x18;
+    game_settings.master_volume = 0x80;
+    game_settings.sfx_volume = 0x80;
+    game_settings.mod_volume = 0x40;
 }
 
 const struct RAVEN_ROOM_TRIGGER_INFO *game_get_trigger_from_id(int room_id, int trigger_id)
@@ -89,9 +89,11 @@ static int move_player_to_door_transition(void)
     int tile_x = door->x / TILE_SIZE;
     int tile_y = door->y / TILE_SIZE;
     if (collision_get_room_tile_at(tile_x + 1, tile_y) == TILE_FX_FREE) {
+        game_state.player.direction = RAVEN_DIR_RIGHT;
         game_state.player.x = door->x + TILE_SIZE + 2;
         if (game_state.player_control.dx < 0) game_state.player_control.dx = 0;
     } else {
+        game_state.player.direction = RAVEN_DIR_LEFT;
         game_state.player.x = door->x - 2 - game_state.player.char_anim.anim->collision.w;
         if (game_state.player_control.dx > 0) game_state.player_control.dx = 0;
     }
@@ -343,12 +345,18 @@ void game_state_enter_title(bool fade_out)
 
 static void update_title(void)
 {
-    if (! game_state.mod.paused) {
-        game_state.mod.paused = true;
-        msg_mod_set_paused(1);
+    if (game_state.title.frame == 0) {
+        game_state.title.frame = 1;
+        if (RAVEN_GAME_START_TITLE_MOD_DATA_ID != 0xffff) {
+            game_play_mod(&raven_mods[RAVEN_GAME_START_TITLE_MOD_DATA_ID], 1<<8, true);
+        } else if (! game_state.mod.paused) {
+            game_state.mod.paused = true;
+            msg_mod_set_paused(game_state.mod.paused);
+        }
     }
 
     if (menu_control(&game_state.title.cur_item, GAME_MENU_TITLE)) {
+        msg_mod_stop();
         switch (game_state.title.cur_item) {
         case 0:
             apply_savegame(&new_savegame);
@@ -390,7 +398,7 @@ static void update_pause(void)
 {
     if (! game_state.mod.paused) {
         game_state.mod.paused = true;
-        msg_mod_set_paused(1);
+        msg_mod_set_paused(game_state.mod.paused);
     }
 
     if (PAD_PRESSED(GAMEPAD_START)) {
@@ -521,7 +529,8 @@ static void render_game(void)
 void game_main_loop(void)
 {
     game_settings_init();
-    game_state.next_run_state = GAME_RUN_STATE_TITLE;
+    msg_set_master_volume(game_settings.master_volume);
+    game_state_enter_title(false);
 
     while (true) {
         game_state.frame_counter++;

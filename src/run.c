@@ -92,12 +92,12 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             }
             break;
 
-        case RAVEN_ROOM_TRIGGER_TYPE_DISABLE_ANIMATION:
-            if (tr->disable_animation.on_effect_id == effect_id) {
+        case RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION:
+            if (tr->disable_tile_animation.on_effect_id == effect_id) {
                 int xs = clamp(tr->x / TILE_SIZE, 0, game_state.room_tiles_w-1);
                 int ys = clamp(tr->y / TILE_SIZE, 0, game_state.room_tiles_h-1);
-                int xe = clamp((tr->x + tr->disable_animation.width - 1) / TILE_SIZE, 0, game_state.room_tiles_w-1);
-                int ye = clamp((tr->y + tr->disable_animation.height - 1) / TILE_SIZE, 0, game_state.room_tiles_h-1);
+                int xe = clamp((tr->x + tr->disable_tile_animation.width - 1) / TILE_SIZE, 0, game_state.room_tiles_w-1);
+                int ye = clamp((tr->y + tr->disable_tile_animation.height - 1) / TILE_SIZE, 0, game_state.room_tiles_h-1);
                 for (int y = ys; y <= ye; y++) {
                     for (int x = xs; x <= xe; x++) {
                         game_state.fx_tiles[game_state.room_tiles_w*y + x] |= 0xf0;
@@ -140,21 +140,53 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
             }
             break;
 
-        case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION:
-            if ((! aborting_cutscene) && tr->play_animation.on_effect_id == effect_id) {
-                const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_animation.anim_index];
-                effect_spawn_animation(tr->x, tr->y,
-                                       tr->play_animation.direction,
-                                       tr->play_animation.layer,
-                                       tr->play_animation.anim_num,
-                                       tr->play_animation.set_effect_id,
-                                       anim);
+        case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION:
+            if ((! aborting_cutscene) && tr->play_one_shot_animation.on_effect_id == effect_id) {
+                const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_one_shot_animation.anim_index];
+                struct GAME_EFFECT *eff = effect_spawn_animation(tr->x, tr->y, tr->play_one_shot_animation.anim_num, anim);
+                if (eff != NULL) {
+                    eff->direction = tr->play_one_shot_animation.direction;
+                    eff->layer = tr->play_one_shot_animation.layer;
+                    eff->set_effect_id = tr->play_one_shot_animation.set_effect_id;
+                }
             }
             break;
 
-        case RAVEN_ROOM_TRIGGER_TYPE_STOP_ANIMATION:
-            if (tr->stop_animation.on_effect_id == effect_id) {
-                effect_remove_by_effect_num(tr->stop_animation.anim_num);
+        case RAVEN_ROOM_TRIGGER_TYPE_START_ANIMATION:
+            if (tr->start_animation.on_effect_id == effect_id) {
+                const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->start_animation.anim_index];
+                struct GAME_EFFECT *eff = effect_spawn_animation(tr->x, tr->y, tr->start_animation.anim_num, anim);
+                if (eff != NULL) {
+                    eff->flags = tr->start_animation.pause ? EFFECT_FLAG_PAUSE : 0;
+                    eff->direction = tr->start_animation.direction;
+                    eff->layer = tr->start_animation.layer;
+                    eff->anim.loop = tr->start_animation.loop_index;
+                    eff->anim.frame = tr->start_animation.loop_frame << 8;
+                    game_update_animation(&eff->anim, eff->x, eff->y, eff->direction);
+                }
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION:
+            if (tr->update_animation.on_effect_id == effect_id) {
+                for (int i = 0; i < game_state.num_effects; i++) {
+                    struct GAME_EFFECT *eff = &game_state.effects[i];
+                    if (eff->effect_num == tr->update_animation.anim_num) {
+                        eff->flags = ((tr->update_animation.pause ? EFFECT_FLAG_PAUSE : 0) |
+                                      (tr->update_animation.hide ? EFFECT_FLAG_HIDE : 0));
+                        eff->direction = tr->update_animation.direction;
+                        eff->layer = tr->update_animation.layer;
+                        eff->anim.loop = tr->update_animation.loop_index;
+                        eff->anim.frame = tr->update_animation.loop_frame << 8;
+                        game_update_animation(&eff->anim, eff->x, eff->y, eff->direction);
+                    }
+                }
+            }
+            break;
+
+        case RAVEN_ROOM_TRIGGER_TYPE_CANCEL_ANIMATION:
+            if (tr->cancel_animation.on_effect_id == effect_id) {
+                effect_remove_by_effect_num(tr->cancel_animation.anim_num);
             }
             break;
 

@@ -189,10 +189,12 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON,
    RAVEN_ROOM_TRIGGER_TYPE_DETECTOR_BUTTON,
    RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES,
-   RAVEN_ROOM_TRIGGER_TYPE_DISABLE_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES,
-   RAVEN_ROOM_TRIGGER_TYPE_PLAY_ANIMATION,
-   RAVEN_ROOM_TRIGGER_TYPE_STOP_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_START_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION,
+   RAVEN_ROOM_TRIGGER_TYPE_CANCEL_ANIMATION,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX,
@@ -334,7 +336,7 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t width;
             uint16_t height;
             uint16_t on_effect_id;
-        } disable_animation;
+        } disable_tile_animation;
         struct {
             uint16_t map_index;
             uint16_t tile_change_index;
@@ -348,11 +350,31 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint8_t layer;
             uint16_t on_effect_id;
             uint16_t set_effect_id;
-        } play_animation;
+        } play_one_shot_animation;
+        struct {
+            uint16_t anim_index;  // raven_sprite_animations[]
+            uint16_t anim_num;
+            uint8_t direction;
+            uint8_t layer;
+            uint8_t loop_index;
+            uint8_t loop_frame;
+            uint8_t pause;
+            uint16_t on_effect_id;
+        } start_animation;
+        struct {
+            uint16_t anim_num;
+            uint8_t direction;
+            uint8_t layer;
+            uint8_t loop_index;
+            uint8_t loop_frame;
+            uint8_t pause;
+            uint8_t hide;
+            uint16_t on_effect_id;
+        } update_animation;
         struct {
             uint16_t anim_num;
             uint16_t on_effect_id;
-        } stop_animation;
+        } cancel_animation;
         struct {
             uint16_t cutscene_index;
             uint16_t on_effect_id;
