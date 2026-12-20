@@ -322,10 +322,36 @@ void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitc
     }
 }
 
-void game_play_mod(const struct MOD_DATA *mod, int volume, int loop)
+void game_stop_sfx(int sfx_id)
 {
-    volume = (volume * game_settings.mod_volume) >> 8;
-    msg_mod_play(mod, volume, loop);
+    msg_sfx_stop(sfx_id);
+}
+
+void game_play_mod(int mod_index, uint16_t volume, bool loop)
+{
+    game_state.mod.mod_index = mod_index;
+    game_state.mod.volume = volume;
+    game_state.mod.loop = loop;
+    game_state.mod.paused = false;
+
+    const struct RAVEN_MOD_DATA *mod = &raven_mods[mod_index];
+    int msg_volume = (volume * game_settings.mod_volume) >> 8;
+    msg_mod_play(mod, msg_volume, loop);
+}
+
+void game_update_mod(uint16_t volume, bool loop, bool paused)
+{
+    game_state.mod.volume = volume;
+    game_state.mod.loop = loop;
+    game_state.mod.paused = paused;
+
+    int msg_volume = (volume * game_settings.mod_volume) >> 8;
+    msg_mod_set_state(msg_volume, loop, paused);
+}
+
+void game_stop_mod(void)
+{
+    msg_mod_stop();
 }
 
 // =======================================================================
@@ -348,10 +374,10 @@ static void update_title(void)
     if (game_state.title.frame == 0) {
         game_state.title.frame = 1;
         if (RAVEN_GAME_START_TITLE_MOD_DATA_ID != 0xffff) {
-            game_play_mod(&raven_mods[RAVEN_GAME_START_TITLE_MOD_DATA_ID], 1<<8, true);
+            game_play_mod(RAVEN_GAME_START_TITLE_MOD_DATA_ID, 1<<8, true);
         } else if (! game_state.mod.paused) {
-            game_state.mod.paused = true;
-            msg_mod_set_paused(game_state.mod.paused);
+            // no title song, pause mod if not paused
+            game_update_mod(game_state.mod.volume, game_state.mod.loop, true);
         }
     }
 
@@ -396,9 +422,8 @@ void game_state_enter_pause(void)
 
 static void update_pause(void)
 {
-    if (! game_state.mod.paused) {
-        game_state.mod.paused = true;
-        msg_mod_set_paused(game_state.mod.paused);
+    if (! game_state.mod.paused && game_state.mod.suspend_on_pause) {
+        game_update_mod(game_state.mod.volume, game_state.mod.loop, true);
     }
 
     if (PAD_PRESSED(GAMEPAD_START)) {

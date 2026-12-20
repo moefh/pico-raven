@@ -112,19 +112,13 @@ void msg_mod_play(const struct MOD_DATA *mod, uint16_t volume, bool loop)
   send_to_core1(&msg);
 }
 
-void msg_mod_set_volume(uint16_t volume)
+void msg_mod_set_state(uint16_t volume, bool loop, bool pause)
 {
   union CORE_MSG msg;
-  msg.msg_header.type       = CORE1_MSG_TYPE_MOD_SET_VOLUME;
-  msg.mod_set_volume.volume = volume;
-  send_to_core1(&msg);
-}
-
-void msg_mod_set_paused(uint8_t paused)
-{
-  union CORE_MSG msg;
-  msg.msg_header.type       = CORE1_MSG_TYPE_MOD_SET_PAUSED;
-  msg.mod_set_paused.paused = paused;
+  msg.msg_header.type      = CORE1_MSG_TYPE_MOD_SET_STATE;
+  msg.mod_set_state.volume = volume;
+  msg.mod_set_state.loop   = loop;
+  msg.mod_set_state.pause  = pause;
   send_to_core1(&msg);
 }
 

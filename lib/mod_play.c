@@ -547,8 +547,9 @@ void mod_play_start(const struct MOD_DATA *mod_data, int loop)
     start_row();
 }
 
-void mod_play_set_paused(uint8_t paused)
+void mod_play_set_state(int loop, int paused)
 {
+    state.loop_enabled = loop;
     state.paused = paused;
 }
 

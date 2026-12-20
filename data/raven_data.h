@@ -4,7 +4,7 @@
 
 #define RAVEN_DATA_VGA_BITS_PER_PIXEL 8
 #define RAVEN_DATA_VGA_SYNC_BITS 0xc0
-#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026121700075034
+#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026121900202615
 
 // ================================================================
 // === ASSET IDS
@@ -584,7 +584,7 @@ enum RAVEN_ROOM_TEST__SAVE_CUTSCENE_NAMES {
 };
 
 enum RAVEN_ROOM_TEST__MUSIC_TRG_NAMES {
-  RAVEN_ROOM_TEST__MUSIC_TRG_ACTIONS__PLAY_MUSIC,
+  RAVEN_ROOM_TEST__MUSIC_TRG_PLAY_MUSIC,
   RAVEN_ROOM_TEST__MUSIC_TRG_SPAWN,
   RAVEN_ROOM_TEST__MUSIC_TRG_DOOR,
   RAVEN_ROOM_TEST__MUSIC_TRG_PIANIST__ANIMATION,
@@ -70611,7 +70611,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD, 77, 0, 0,
-    .play_mod = { RAVEN_MOD_ID_BWV106, 256, 1, 14 }
+    .play_mod = { RAVEN_MOD_ID_BWV106, 256, 1, 0, 14 }
   },
 };
 
@@ -70869,7 +70869,7 @@ static const struct RAVEN_ROOM_MAP_INFO raven_room_maps_test__music[] = {
 static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__music[] = {
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD, 7, 0, 0,
-    .play_mod = { RAVEN_MOD_ID_PIANO, 256, 0, 37 }
+    .play_mod = { RAVEN_MOD_ID_PIANO, 256, 0, 1, 37 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAYER_SPAWN, 8, 16, 144,

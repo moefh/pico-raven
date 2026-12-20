@@ -9,7 +9,6 @@
 #include "lib/vga_image_8bit.h"
 
 #include "config.h"
-#include "core_msg.h"
 #include "game_data.h"
 #include "player.h"
 #include "enemy.h"
@@ -41,7 +40,7 @@ static const struct RAVEN_MAP_TILE_CHANGE *get_map_tile_change(int map_index, in
     return &map->tile_changes[tile_change_index];
 }
 
-void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
+void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
 {
     const struct RAVEN_ROOM *room = &raven_rooms[game_state.room_id];
     for (int tr_index = 0; tr_index < room->num_triggers; tr_index++) {
@@ -200,26 +199,27 @@ void game_state_activate_effect(uint32_t effect_id, bool aborting_cutscene)
 
         case RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX:
             if (tr->stop_sfx.on_effect_id == effect_id) {
-                msg_sfx_stop(tr->stop_sfx.sfx_id);
+                game_stop_sfx(tr->stop_sfx.sfx_id);
             }
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD:
             if (tr->play_mod.on_effect_id == effect_id) {
-                game_play_mod(&raven_mods[tr->play_mod.mod_index],
-                              tr->play_mod.volume, tr->play_mod.loop);
+                game_play_mod(tr->play_mod.mod_index, tr->play_mod.volume, tr->play_mod.loop);
+                game_state.mod.suspend_on_pause = tr->play_mod.suspend_on_pause;
             }
             break;
 
-        case RAVEN_ROOM_TRIGGER_TYPE_PAUSE_MOD:
-            if (tr->pause_mod.on_effect_id == effect_id) {
-                msg_mod_set_paused(tr->pause_mod.pause);
+        case RAVEN_ROOM_TRIGGER_TYPE_UPDATE_MOD:
+            if (tr->update_mod.on_effect_id == effect_id) {
+                game_update_mod(tr->update_mod.volume, tr->update_mod.loop, tr->update_mod.pause);
+                game_state.mod.suspend_on_pause = tr->update_mod.suspend_on_pause;
             }
             break;
 
         case RAVEN_ROOM_TRIGGER_TYPE_STOP_MOD:
             if (tr->stop_mod.on_effect_id == effect_id) {
-                msg_mod_stop();
+                game_stop_mod();
             }
             break;
 
@@ -532,8 +532,7 @@ void run_game(void)
     game_state.prompt.text = NULL;
 
     if (game_state.mod.paused) {
-        game_state.mod.paused = false;
-        msg_mod_set_paused(0);
+        game_update_mod(game_state.mod.volume, game_state.mod.loop, false);
     }
 
     if (PAD_PRESSED(GAMEPAD_START)) {

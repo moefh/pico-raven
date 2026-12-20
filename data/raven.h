@@ -199,7 +199,7 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_SFX,
    RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD,
-   RAVEN_ROOM_TRIGGER_TYPE_PAUSE_MOD,
+   RAVEN_ROOM_TRIGGER_TYPE_UPDATE_MOD,
    RAVEN_ROOM_TRIGGER_TYPE_STOP_MOD,
    RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE,
@@ -397,12 +397,16 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t mod_index;  // raven_mods[]
             uint16_t volume;
             uint8_t loop;
+            uint8_t suspend_on_pause;
             uint16_t on_effect_id;
         } play_mod;
         struct {
+            uint16_t volume;
             uint8_t pause;
+            uint8_t loop;
+            uint8_t suspend_on_pause;
             uint16_t on_effect_id;
-        } pause_mod;
+        } update_mod;
         struct {
             uint16_t on_effect_id;
         } stop_mod;

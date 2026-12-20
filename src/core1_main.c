@@ -91,17 +91,11 @@ static void process_message(union CORE_MSG *msg)
         }
         return;
 
-    case CORE1_MSG_TYPE_MOD_SET_VOLUME:
+    case CORE1_MSG_TYPE_MOD_SET_STATE:
         {
-            struct CORE1_MSG_MOD_SET_VOLUME *m = &msg->mod_set_volume;
+            struct CORE1_MSG_MOD_SET_STATE *m = &msg->mod_set_state;
             audio_mixer_set_callback_volume(m->volume);
-        }
-        return;
-
-    case CORE1_MSG_TYPE_MOD_SET_PAUSED:
-        {
-            struct CORE1_MSG_MOD_SET_PAUSED *m = &msg->mod_set_paused;
-            mod_play_set_paused(m->paused);
+            mod_play_set_state(m->loop, m->pause);
         }
         return;
 
