@@ -13,7 +13,7 @@
 #include "player.h"
 #include "enemy.h"
 #include "bullet.h"
-#include "effect.h"
+#include "anim_effect.h"
 #include "cutscene.h"
 #include "collision.h"
 #include "menu.h"
@@ -142,7 +142,7 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
         case RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION:
             if ((! aborting_cutscene) && tr->play_one_shot_animation.on_effect_id == effect_id) {
                 const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->play_one_shot_animation.anim_index];
-                struct GAME_EFFECT *eff = effect_spawn_animation(tr->x, tr->y, tr->play_one_shot_animation.anim_num, anim);
+                struct GAME_ANIM_EFFECT *eff = anim_effect_spawn_animation(tr->x, tr->y, tr->play_one_shot_animation.anim_num, anim);
                 if (eff != NULL) {
                     eff->direction = tr->play_one_shot_animation.direction;
                     eff->layer = tr->play_one_shot_animation.layer;
@@ -154,9 +154,9 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
         case RAVEN_ROOM_TRIGGER_TYPE_START_ANIMATION:
             if (tr->start_animation.on_effect_id == effect_id) {
                 const struct RAVEN_SPRITE_ANIMATION *anim = &raven_sprite_animations[tr->start_animation.anim_index];
-                struct GAME_EFFECT *eff = effect_spawn_animation(tr->x, tr->y, tr->start_animation.anim_num, anim);
+                struct GAME_ANIM_EFFECT *eff = anim_effect_spawn_animation(tr->x, tr->y, tr->start_animation.anim_num, anim);
                 if (eff != NULL) {
-                    eff->flags = tr->start_animation.pause ? EFFECT_FLAG_PAUSE : 0;
+                    eff->flags = tr->start_animation.pause ? ANIM_EFFECT_FLAG_PAUSE : 0;
                     eff->direction = tr->start_animation.direction;
                     eff->layer = tr->start_animation.layer;
                     eff->anim.loop = tr->start_animation.loop_index;
@@ -168,11 +168,11 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
 
         case RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION:
             if (tr->update_animation.on_effect_id == effect_id) {
-                for (int i = 0; i < game_state.num_effects; i++) {
-                    struct GAME_EFFECT *eff = &game_state.effects[i];
-                    if (eff->effect_num == tr->update_animation.anim_num) {
-                        eff->flags = ((tr->update_animation.pause ? EFFECT_FLAG_PAUSE : 0) |
-                                      (tr->update_animation.hide ? EFFECT_FLAG_HIDE : 0));
+                for (int i = 0; i < game_state.num_anim_effects; i++) {
+                    struct GAME_ANIM_EFFECT *eff = &game_state.anim_effects[i];
+                    if (eff->anim_num == tr->update_animation.anim_num) {
+                        eff->flags = ((tr->update_animation.pause ? ANIM_EFFECT_FLAG_PAUSE : 0) |
+                                      (tr->update_animation.hide ? ANIM_EFFECT_FLAG_HIDE : 0));
                         eff->direction = tr->update_animation.direction;
                         eff->layer = tr->update_animation.layer;
                         eff->anim.loop = tr->update_animation.loop_index;
@@ -185,7 +185,7 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
 
         case RAVEN_ROOM_TRIGGER_TYPE_CANCEL_ANIMATION:
             if (tr->cancel_animation.on_effect_id == effect_id) {
-                effect_remove_by_effect_num(tr->cancel_animation.anim_num);
+                anim_effect_remove_by_anim_num(tr->cancel_animation.anim_num);
             }
             break;
 

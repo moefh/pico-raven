@@ -201,6 +201,12 @@ void perf_render(void)
             font_printf("%08lx ", game_state.collectable_bits[i]);
         }
 
-        font_move(10, 200); font_printf("upg_bits %08lx", game_state.upgrade_bits);
+        font_move(10, 200); font_print("upg_bits");
+        for (int i = 0; i < (int) (sizeof(game_state.upgrade_bits)/sizeof(game_state.upgrade_bits[0])); i++) {
+            if (i % 4 == 0) {
+                font_move(10 + 6*9, 200 + 10*(i/4));
+            }
+            font_printf("%08lx ", game_state.upgrade_bits[i]);
+        }
     }
 }

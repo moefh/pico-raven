@@ -22,7 +22,7 @@ add_executable(${PROJECT_NAME}
     src/player.c
     src/enemy.c
     src/bullet.c
-    src/effect.c
+    src/anim_effect.c
     src/darkness.c
     src/cutscene.c
     src/menu.c

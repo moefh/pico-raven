@@ -2,7 +2,7 @@
 #include <string.h>
 
 #include "bullet.h"
-#include "effect.h"
+#include "anim_effect.h"
 #include "collision.h"
 #include "game.h"
 
@@ -106,7 +106,7 @@ void bullet_update_all(void)
 
             int x = (bullet->x >> 8) + bullet->anim.anim->collision.w / 2;
             int y = (bullet->y >> 8) + bullet->anim.anim->collision.h / 2;
-            effect_spawn_for_weapon(x, y, RAVEN_DIR_RIGHT, bullet->weapon_index);
+            anim_effect_spawn_for_weapon(x, y, RAVEN_DIR_RIGHT, bullet->weapon_index);
             remove_bullet(i);
             i--;
         } else {

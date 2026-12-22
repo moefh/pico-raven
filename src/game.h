@@ -6,13 +6,18 @@
 #include "game_data.h"
 #include "enemy.h"
 #include "bullet.h"
-#include "effect.h"
+#include "anim_effect.h"
 #include "darkness.h"
 
-#define GAME_STATE_MAX_EFFECTS      32
+#define GAME_STATE_MAX_ANIM_EFFECTS 32
 #define GAME_STATE_MAX_BULLETS      32
 #define GAME_STATE_MAX_ENEMIES      32
 #define GAME_STATE_MAX_ROOM_PICKUPS 32
+
+#define GAME_STATE_MAX_UPGRADES      64
+#define GAME_STATE_MAX_COLLECTABLES  256
+#define GAME_STATE_MAX_FLAGS         256
+#define GAME_STATE_MAX_EFFECTS       512
 
 #define GAME_DARKNESS_MAX_ROWS 256
 #define GAME_HUD_HEIGHT        32
@@ -123,13 +128,13 @@ struct GAME_BULLET {
     struct GAME_ANIMATION anim;
 };
 
-struct GAME_EFFECT {
+struct GAME_ANIM_EFFECT {
     int32_t x;
     int32_t y;
     uint8_t flags;
     uint8_t direction;
     uint8_t layer;
-    uint16_t effect_num;
+    uint16_t anim_num;
     uint16_t set_effect_id;
     struct GAME_ANIMATION anim;
 };
@@ -258,7 +263,7 @@ struct GAME_STATE {
     uint8_t *fg_tiles;
     uint8_t *bg_tiles;
     uint8_t *fx_tiles;
-    uint8_t *bb_tiles;  // NULL if room gas no bb tiles
+    uint8_t *bb_tiles;  // NULL if room has no bb tiles
     uint8_t tiles[0x10000];
 
     struct GAME_CUTSCENE cutscene;
@@ -278,16 +283,16 @@ struct GAME_STATE {
     int32_t num_bullets;
     struct GAME_BULLET bullets[GAME_STATE_MAX_BULLETS];
 
-    int32_t num_effects;
-    struct GAME_EFFECT effects[GAME_STATE_MAX_EFFECTS];
+    int32_t num_anim_effects;
+    struct GAME_ANIM_EFFECT anim_effects[GAME_STATE_MAX_ANIM_EFFECTS];
 
     int num_pickup_respawns;
     struct GAME_PICKUP_RESPAWN pickup_respawn[GAME_STATE_MAX_ROOM_PICKUPS];
 
-    uint32_t upgrade_bits;
-    uint32_t collectable_bits[8];
-    uint32_t flag_bits[8];
-    uint32_t effect_bits[32];
+    uint32_t upgrade_bits[((GAME_STATE_MAX_UPGRADES+31)&~31)/32];
+    uint32_t collectable_bits[((GAME_STATE_MAX_COLLECTABLES+31)&~31)/32];
+    uint32_t flag_bits[((GAME_STATE_MAX_FLAGS+31)&~31)/32];
+    uint32_t effect_bits[((GAME_STATE_MAX_EFFECTS+31)&~31)/32];
 };
 
 struct GAMEPAD_STATE {
@@ -378,7 +383,12 @@ static inline void game_state_advance_pickup_trigger_respawns() {
 }
 
 static inline bool game_state_has_upgrade(uint32_t upgrade_id) {
-    return upgrade_id < 32 && (game_state.upgrade_bits & (1<<upgrade_id)) != 0;
+    uint32_t index = upgrade_id / 32;
+    uint32_t bit = upgrade_id % 32;
+    if (index < sizeof(game_state.upgrade_bits)/sizeof(game_state.upgrade_bits[0])) {
+        return (game_state.upgrade_bits[index] & (1<<bit)) != 0;
+    }
+    return false;
 }
 
 static inline bool game_state_has_collectable(uint32_t collectable_id) {
@@ -426,8 +436,10 @@ static inline bool game_state_meets_collectable_req(uint32_t req_collectable_id)
 }
 
 static inline void game_state_set_upgrade(uint32_t upgrade_id) {
-    if (upgrade_id < 32) {
-        game_state.upgrade_bits |= 1u << upgrade_id;
+    uint32_t index = upgrade_id / 32;
+    uint32_t bit = upgrade_id % 32;
+    if (index < sizeof(game_state.upgrade_bits)/sizeof(game_state.upgrade_bits[0])) {
+        game_state.upgrade_bits[index] |= 1u << bit;
     }
 }
 
@@ -457,7 +469,7 @@ static inline void game_state_set_effect(uint32_t effect_id) {
 
 static inline void game_state_update_enemies(void) { enemy_update_all(); }
 static inline void game_state_update_bullets(void) { bullet_update_all(); }
-static inline void game_state_update_effects(void) { effect_update_all(); }
+static inline void game_state_update_anim_effects(void) { anim_effect_update_all(); }
 
 void game_state_enter_title(bool fade_out);
 void game_state_enter_game_run(bool is_new_room);

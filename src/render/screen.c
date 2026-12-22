@@ -195,9 +195,9 @@ static void draw_bullets(void)
 
 static void draw_effects(int layer)
 {
-    for (int i = 0; i < game_state.num_effects; i++) {
-        struct GAME_EFFECT *effect = &game_state.effects[i];
-        if (effect->layer != layer || (effect->flags & EFFECT_FLAG_HIDE) != 0) continue;
+    for (int i = 0; i < game_state.num_anim_effects; i++) {
+        struct GAME_ANIM_EFFECT *effect = &game_state.anim_effects[i];
+        if (effect->layer != layer || (effect->flags & ANIM_EFFECT_FLAG_HIDE) != 0) continue;
         vga_image_draw_frame(effect->anim.sprite,
                              effect->anim.sprite_frame,
                              effect->anim.sprite_x - game_state.screen_x,
@@ -310,7 +310,7 @@ static void draw_room(void)
     draw_room_bg(info);
     RUN_PERF(room_bg_us);
 
-    draw_effects(EFFECT_LAYER_BG);
+    draw_effects(ANIM_EFFECT_LAYER_BG);
     draw_bullets();
     draw_room_items(room);
     draw_player();
@@ -320,7 +320,7 @@ static void draw_room(void)
     RUN_PERF(enemies_us);
 
     draw_room_fg(info);
-    draw_effects(EFFECT_LAYER_FG);
+    draw_effects(ANIM_EFFECT_LAYER_FG);
 
     if (game_state.darkness.enabled) {
         if (game_state.darkness.radius == 0) {
@@ -350,7 +350,7 @@ static void draw_room(void)
         }
     }
 
-    draw_effects(EFFECT_LAYER_DARK);
+    draw_effects(ANIM_EFFECT_LAYER_DARK);
     draw_texts();
     RUN_PERF(room_fg_us);
 }

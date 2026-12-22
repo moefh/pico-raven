@@ -4,7 +4,7 @@
 
 #define RAVEN_DATA_VGA_BITS_PER_PIXEL 8
 #define RAVEN_DATA_VGA_SYNC_BITS 0xc0
-#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026121900202615
+#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026122100072810
 
 // ================================================================
 // === ASSET IDS
@@ -371,6 +371,10 @@ enum RAVEN_ROOM_WEST__BUNTOWN_GATE_CUTSCENE_NAMES {
   RAVEN_ROOM_WEST__BUNTOWN_GATE_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_WEST__BUNTOWN_GATE_EFFECT_NAMES {
+  RAVEN_ROOM_WEST__BUNTOWN_GATE_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_WEST__WEST_HALL_TRG_NAMES {
   RAVEN_ROOM_WEST__WEST_HALL_TRG_DOORS__BUNTOWN_GATE,
   RAVEN_ROOM_WEST__WEST_HALL_TRG_DOORS__OUTSIDE_LAB,
@@ -386,12 +390,20 @@ enum RAVEN_ROOM_WEST__WEST_HALL_CUTSCENE_NAMES {
   RAVEN_ROOM_WEST__WEST_HALL_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_WEST__WEST_HALL_EFFECT_NAMES {
+  RAVEN_ROOM_WEST__WEST_HALL_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_EAST__TEST_TRG_NAMES {
   RAVEN_ROOM_EAST__TEST_NUM_TRIGGERS,
 };
 
 enum RAVEN_ROOM_EAST__TEST_CUTSCENE_NAMES {
   RAVEN_ROOM_EAST__TEST_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM_EAST__TEST_EFFECT_NAMES {
+  RAVEN_ROOM_EAST__TEST_NUM_EFFECTS,
 };
 
 enum RAVEN_ROOM_DEPTHS__TEST_TRG_NAMES {
@@ -402,6 +414,10 @@ enum RAVEN_ROOM_DEPTHS__TEST_CUTSCENE_NAMES {
   RAVEN_ROOM_DEPTHS__TEST_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_DEPTHS__TEST_EFFECT_NAMES {
+  RAVEN_ROOM_DEPTHS__TEST_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_NORTH__TEST_TRG_NAMES {
   RAVEN_ROOM_NORTH__TEST_NUM_TRIGGERS,
 };
@@ -410,12 +426,20 @@ enum RAVEN_ROOM_NORTH__TEST_CUTSCENE_NAMES {
   RAVEN_ROOM_NORTH__TEST_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_NORTH__TEST_EFFECT_NAMES {
+  RAVEN_ROOM_NORTH__TEST_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_CORE__TEST_TRG_NAMES {
   RAVEN_ROOM_CORE__TEST_NUM_TRIGGERS,
 };
 
 enum RAVEN_ROOM_CORE__TEST_CUTSCENE_NAMES {
   RAVEN_ROOM_CORE__TEST_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM_CORE__TEST_EFFECT_NAMES {
+  RAVEN_ROOM_CORE__TEST_NUM_EFFECTS,
 };
 
 enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR1_TRG_NAMES {
@@ -429,6 +453,10 @@ enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR1_CUTSCENE_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__FLOOR1_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR1_EFFECT_NAMES {
+  RAVEN_ROOM__OLD__WEST__LAB__FLOOR1_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_TRG_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_TRG_DOOR_TO_FLOOR_BELOW,
   RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_TRG_EXIT_WINDOW,
@@ -440,6 +468,10 @@ enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_CUTSCENE_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_EFFECT_NAMES {
+  RAVEN_ROOM__OLD__WEST__LAB__FLOOR2_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_WEST__OUTSIDE_LAB_TRG_NAMES {
   RAVEN_ROOM_WEST__OUTSIDE_LAB_TRG_DOORS__LAB,
   RAVEN_ROOM_WEST__OUTSIDE_LAB_TRG_DOORS__WEST_HALL,
@@ -448,6 +480,10 @@ enum RAVEN_ROOM_WEST__OUTSIDE_LAB_TRG_NAMES {
 
 enum RAVEN_ROOM_WEST__OUTSIDE_LAB_CUTSCENE_NAMES {
   RAVEN_ROOM_WEST__OUTSIDE_LAB_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM_WEST__OUTSIDE_LAB_EFFECT_NAMES {
+  RAVEN_ROOM_WEST__OUTSIDE_LAB_NUM_EFFECTS,
 };
 
 enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR0_TRG_NAMES {
@@ -462,6 +498,10 @@ enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR0_CUTSCENE_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__FLOOR0_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM__OLD__WEST__LAB__FLOOR0_EFFECT_NAMES {
+  RAVEN_ROOM__OLD__WEST__LAB__FLOOR0_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_TRG_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_TRG_PLAYER_SPAWN,
   RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_TRG_FLOATING_RAT,
@@ -470,6 +510,10 @@ enum RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_TRG_NAMES {
 
 enum RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_CUTSCENE_NAMES {
   RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_EFFECT_NAMES {
+  RAVEN_ROOM__OLD__WEST__LAB__VERTICAL_NUM_EFFECTS,
 };
 
 enum RAVEN_ROOM_WEST__LAB_TRG_NAMES {
@@ -554,6 +598,28 @@ enum RAVEN_ROOM_WEST__LAB_CUTSCENE_NAMES {
   RAVEN_ROOM_WEST__LAB_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_WEST__LAB_EFFECT_NAMES {
+  RAVEN_ROOM_WEST__LAB_EFFECT_ITEMS__COLLECTABLE_SFX,
+  RAVEN_ROOM_WEST__LAB_EFFECT_ITEMS__UPGRADE_SFX,
+  RAVEN_ROOM_WEST__LAB_EFFECT_ANIMS__FABRICATE_UPGRADE_START,
+  RAVEN_ROOM_WEST__LAB_EFFECT_ANIMS__FABRICATE_UPGRADE_DONE,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__INTRO__DAMAGE_VAT1,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__INTRO__DAMAGE_VAT2,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__INTRO__BREAK_VAT,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__INTRO__END_CUTSCENE,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__RAT__START_CUTSCENE,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__RAT__DAMAGE_VAT1,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__RAT__DAMAGE_VAT2,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__RAT__BREAK_VAT,
+  RAVEN_ROOM_WEST__LAB_EFFECT_CUTSCENES__RAT__END_CUTSCENE,
+  RAVEN_ROOM_WEST__LAB_EFFECT_LASERS__DISABLE1,
+  RAVEN_ROOM_WEST__LAB_EFFECT_LASERS__DISABLE2,
+  RAVEN_ROOM_WEST__LAB_EFFECT_LASERS__DISABLE3,
+  RAVEN_ROOM_WEST__LAB_EFFECT_LASERS__DISABLE4,
+  RAVEN_ROOM_WEST__LAB_EFFECT_ITEMS__KEYCARD_COLLECTED,
+  RAVEN_ROOM_WEST__LAB_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_TEST__HUB_TRG_NAMES {
   RAVEN_ROOM_TEST__HUB_TRG_PLAYER_SPAWN,
   RAVEN_ROOM_TEST__HUB_TRG_ENEMIES__RAT1,
@@ -571,6 +637,10 @@ enum RAVEN_ROOM_TEST__HUB_CUTSCENE_NAMES {
   RAVEN_ROOM_TEST__HUB_NUM_CUTSCENES,
 };
 
+enum RAVEN_ROOM_TEST__HUB_EFFECT_NAMES {
+  RAVEN_ROOM_TEST__HUB_NUM_EFFECTS,
+};
+
 enum RAVEN_ROOM_TEST__SAVE_TRG_NAMES {
   RAVEN_ROOM_TEST__SAVE_TRG_SAVE,
   RAVEN_ROOM_TEST__SAVE_TRG_SAVE_STATION,
@@ -581,6 +651,11 @@ enum RAVEN_ROOM_TEST__SAVE_TRG_NAMES {
 
 enum RAVEN_ROOM_TEST__SAVE_CUTSCENE_NAMES {
   RAVEN_ROOM_TEST__SAVE_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM_TEST__SAVE_EFFECT_NAMES {
+  RAVEN_ROOM_TEST__SAVE_EFFECT_SAVE_GAME,
+  RAVEN_ROOM_TEST__SAVE_NUM_EFFECTS,
 };
 
 enum RAVEN_ROOM_TEST__MUSIC_TRG_NAMES {
@@ -597,6 +672,10 @@ enum RAVEN_ROOM_TEST__MUSIC_TRG_NAMES {
 
 enum RAVEN_ROOM_TEST__MUSIC_CUTSCENE_NAMES {
   RAVEN_ROOM_TEST__MUSIC_NUM_CUTSCENES,
+};
+
+enum RAVEN_ROOM_TEST__MUSIC_EFFECT_NAMES {
+  RAVEN_ROOM_TEST__MUSIC_NUM_EFFECTS,
 };
 
 // ================================================================
@@ -652,27 +731,7 @@ enum RAVEN_TABLE_PICKUPS {
 };
 
 enum RAVEN_TABLE_EFFECTS {
-  RAVEN_TABLE_EFFECT_GLOBAL__PICKUP_HEALTH,
-  RAVEN_TABLE_EFFECT_GLOBAL__PICKUP_TEST_TUBE,
-  RAVEN_TABLE_EFFECT_LAB__ITEMS__COLLECTABLE_SFX,
-  RAVEN_TABLE_EFFECT_LAB__ITEMS__UPGRADE_SFX,
-  RAVEN_TABLE_EFFECT_LAB__ANIMS__FABRICATE_UPGRADE_START,
-  RAVEN_TABLE_EFFECT_LAB__ANIMS__FABRICATE_UPGRADE_DONE,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__INTRO__DAMAGE_VAT1,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__INTRO__DAMAGE_VAT2,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__INTRO__BREAK_VAT,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__INTRO__END_CUTSCENE,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__RAT__START_CUTSCENE,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__RAT__DAMAGE_VAT1,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__RAT__DAMAGE_VAT2,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__RAT__BREAK_VAT,
-  RAVEN_TABLE_EFFECT_LAB__CUTSCENES__RAT__END_CUTSCENE,
-  RAVEN_TABLE_EFFECT_LAB__LASERS__DISABLE1,
-  RAVEN_TABLE_EFFECT_LAB__LASERS__DISABLE2,
-  RAVEN_TABLE_EFFECT_LAB__LASERS__DISABLE3,
-  RAVEN_TABLE_EFFECT_LAB__LASERS__DISABLE4,
-  RAVEN_TABLE_EFFECT_LAB__ITEMS__KEYCARD_COLLECTED,
-  RAVEN_TABLE_EFFECT_GLOBAL__SAVE_GAME,
+  RAVEN_TABLE_EFFECT_SYSTEM__LOAD_ROOM,
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__0,
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__1,
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__2,
@@ -689,7 +748,8 @@ enum RAVEN_TABLE_EFFECTS {
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__D,
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__E,
   RAVEN_TABLE_EFFECT_SYSTEM__MOD_EVENT__F,
-  RAVEN_TABLE_EFFECT_SYSTEM__LOAD_ROOM,
+  RAVEN_TABLE_EFFECT_GLOBAL__PICKUP_HEALTH,
+  RAVEN_TABLE_EFFECT_GLOBAL__PICKUP_TEST_TUBE,
 };
 
 enum RAVEN_TABLE_INTERACT_PROMPTS {
@@ -955,8 +1015,8 @@ enum RAVEN_TABLE_INTERACT_PROMPTS {
 // ================================================================
 
 #define RAVEN_GAME_WORLD_TILES_PER_BLOCK 22
-#define RAVEN_GAME_LOAD_ROOM_EFFECT_ID 37
-#define RAVEN_GAME_MOD_EVENT_EFFECT_IDS { 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, }
+#define RAVEN_GAME_LOAD_ROOM_EFFECT_ID 0
+#define RAVEN_GAME_MOD_EVENT_EFFECT_IDS { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, }
 #define RAVEN_GAME_START_TITLE_MOD_DATA_ID RAVEN_MOD_ID_TITLE
 #define RAVEN_GAME_START_PLAYER_CHAR_ID RAVEN_PLAYER_CHAR_ID_BUNNETTE
 #define RAVEN_GAME_START_WORLD_ID RAVEN_WORLD_ID_MAIN_WORLD
@@ -68376,7 +68436,7 @@ static const uint8_t raven_map_tiles_west__lab[] = {
   0x0a,0x07,0x10,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x1a,
   0xa8,0xa8,0xa8,0x0a,0x07,0x10,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
   0xff,0xff,0xff,0xbf,0xc8,0xc8,0xbe,0x07,0x0a,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-  0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xc3,0xc5,0xc5,0xc4,0x0a,0x07,0xff,0xff,0xff,
+  0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xc3,0xc5,0xc5,0xc2,0x0a,0x07,0xff,0xff,0xff,
   0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x14,0x17,0xc1,0xca,0xc9,0xc0,0x07,
   0x0a,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xb8,0xa8,0xa8,0xa8,0xad,0xae,0xae,
   0xae,0xae,0xae,0x0a,0x07,0xff,0x49,0x4b,0xff,0xff,0xff,0xff,0xff,0xff,0xaf,0xad,
@@ -68685,14 +68745,14 @@ static const uint8_t raven_map_tiles_west__lab[] = {
   0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0xff,0xff,0xff,0xff,
   0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,
-  0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,
   0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
-  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,
+  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
-  0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+  0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
@@ -68703,21 +68763,21 @@ static const uint8_t raven_map_tiles_west__lab[] = {
   0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,
   0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-  0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,
+  0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,
   0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,
   0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,
   0x00,0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
-  0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0xff,
-  0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,
+  0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
+  0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,
   0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,
   0x00,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-  0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0xff,0xff,0xff,0xff,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
@@ -68726,14 +68786,14 @@ static const uint8_t raven_map_tiles_west__lab[] = {
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
-  0xff,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
+  0xff,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
   0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,
   0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,
   0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -68742,21 +68802,21 @@ static const uint8_t raven_map_tiles_west__lab[] = {
   0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,
   0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
-  0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+  0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,
-  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0x00,
+  0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-  0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+  0x00,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,
-  0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,
+  0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,0xff,
   0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xff,
   0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
   0x00,0x00,0x00,0x00,0xff,0x00,0x00,0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
@@ -70335,23 +70395,23 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE, 13, 151, 256,
-    .get_upgrade = { 0, 3, 5, 65535, 65535 }
+    .get_upgrade = { 0, 257, 259, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE, 10, 160, 1152,
-    .get_collectable = { 0, 0, 19, 65535, 65535, 65535 }
+    .get_collectable = { 0, 0, 273, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 12, 25, 1126,
-    .get_pickup = { 0, 300, 32, 0, 65535, 65535, 65535 }
+    .get_pickup = { 0, 300, 32, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 14, 206, 930,
-    .get_pickup = { 0, 300, 32, 0, 65535, 65535, 65535 }
+    .get_pickup = { 0, 300, 32, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 15, 128, 1162,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 262, 1328,
@@ -70359,259 +70419,259 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON, 3, 80, 1520,
-    .wall_button = { 16, 16, 3, 1, 15, 19, 65535, 65535 }
+    .wall_button = { 16, 16, 3, 1, 269, 273, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES, 5, 208, 1488,
-    .unblock_tiles = { 32, 64, 15 }
+    .unblock_tiles = { 32, 64, 269 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 6, 80, 1472,
-    .disable_tile_animation = { 160, 80, 15 }
+    .disable_tile_animation = { 160, 80, 269 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES, 4, 48, 1296,
-    .change_tiles = { 0, 1, 2, 8 }
+    .change_tiles = { 0, 1, 2, 262 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES, 8, 192, 1104,
-    .unblock_tiles = { 112, 16, 16 }
+    .unblock_tiles = { 112, 16, 270 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 7, 240, 1472,
-    .disable_tile_animation = { 64, 80, 16 }
+    .disable_tile_animation = { 64, 80, 270 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 9, 208, 1120,
-    .disable_tile_animation = { 96, 256, 16 }
+    .disable_tile_animation = { 96, 256, 270 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY, 16, 0, 0,
-    .remove_enemy = { 1, 13 }
+    .remove_enemy = { 1, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 17, 80, 976,
-    .get_pickup = { 1, 600, 5, 1, 65535, 65535, 65535 }
+    .get_pickup = { 1, 600, 5, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON, 18, 32, 352,
-    .wall_button = { 16, 16, 3, 65535, 17, 65535, 65535, 65535 }
+    .wall_button = { 16, 16, 3, 65535, 271, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 19, 32, 352,
-    .disable_tile_animation = { 96, 224, 17 }
+    .disable_tile_animation = { 96, 224, 271 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES, 20, 96, 512,
-    .unblock_tiles = { 32, 64, 17 }
+    .unblock_tiles = { 32, 64, 271 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 22, 32, 650,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 23, 160, 554,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 24, 112, 170,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES, 25, 48, 1296,
-    .change_tiles = { 0, 0, 1, 8 }
+    .change_tiles = { 0, 0, 1, 262 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 27, 48, 1296,
-    .disable_tile_animation = { 64, 78, 8 }
+    .disable_tile_animation = { 64, 78, 262 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 31, 264, 1226,
-    .get_pickup = { 1, 600, 5, 1, 65535, 65535, 65535 }
+    .get_pickup = { 1, 600, 5, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 32, 96, 656,
-    .get_pickup = { 1, 600, 5, 1, 65535, 65535, 65535 }
+    .get_pickup = { 1, 600, 5, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 33, 0, 0,
-    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 15 }
+    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 269 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 34, 0, 0,
-    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 17 }
+    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 271 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 21, 198, 1461,
-    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 16 }
+    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 270 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DETECTOR_BUTTON, 28, 48, 271,
-    .detector_button = { 32, 17, 18, 65535, 65535, 65535 }
+    .detector_button = { 32, 17, 272, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES, 29, 64, 64,
-    .unblock_tiles = { 16, 64, 18 }
+    .unblock_tiles = { 16, 64, 272 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 30, 16, 48,
-    .disable_tile_animation = { 64, 240, 18 }
+    .disable_tile_animation = { 64, 240, 272 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON, 35, 112, 160,
-    .wall_button = { 32, 16, 2, 65535, 4, 65535, 65535, 65535 }
+    .wall_button = { 32, 16, 2, 65535, 258, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 36, 0, 1391,
-    .play_sfx = { RAVEN_SFX_ID_TURN_ON, 0, 128, 1024, 0, 4 }
+    .play_sfx = { RAVEN_SFX_ID_TURN_ON, 0, 128, 1024, 0, 258 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 37, 240, 714,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 38, 13, 162,
-    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 18 }
+    .play_sfx = { RAVEN_SFX_ID_TURN_OFF, 0, 256, 1024, 0, 272 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES, 46, 256, 1312,
-    .change_tiles = { 0, 2, 1, 13 }
+    .change_tiles = { 0, 2, 1, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DETECTOR_BUTTON, 40, 264, 1535,
-    .detector_button = { 17, 16, 10, 65535, 65535, 65535 }
+    .detector_button = { 17, 16, 264, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES, 47, 256, 1312,
-    .change_tiles = { 0, 3, 2, 13 }
+    .change_tiles = { 0, 3, 2, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 45, 256, 1312,
-    .disable_tile_animation = { 32, 48, 13 }
+    .disable_tile_animation = { 32, 48, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 49, 96, 810,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 14, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 42, 151, 256,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SPARKLE, 0, 0, 2, 4, 5 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SPARKLE, 0, 0, 2, 258, 259 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 43, 208, 1488,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 15, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 269, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 44, 224, 1488,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 15, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 269, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 48, 64, 64,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 18, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LASER_SHUTDOWN, 0, 0, 2, 272, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 39, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 6 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 260 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 51, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_BREAK, 0, 256, 4096, 0, 8 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_BREAK, 0, 256, 4096, 0, 262 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 52, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 12 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 266 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE, 54, 0, 0,
-    .play_cutscene = { 0, 37, 65535, 65535 }
+    .play_cutscene = { 0, 0, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 55, 48, 1296,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LARGE_VAT__BREAK, 0, 0, 1, 8, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LARGE_VAT__BREAK, 0, 0, 1, 262, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 56, 48, 1296,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LARGE_VAT__CRACK, 0, 0, 1, 6, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__LARGE_VAT__CRACK, 0, 0, 1, 260, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CANCEL_ANIMATION, 26, 0, 1171,
-    .cancel_animation = { 0, 9 }
+    .cancel_animation = { 0, 263 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UNBLOCK_TILES, 57, 256, 1312,
-    .unblock_tiles = { 32, 48, 13 }
+    .unblock_tiles = { 32, 48, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 58, 279, 259,
-    .get_pickup = { 0, 300, 32, 0, 65535, 65535, 65535 }
+    .get_pickup = { 0, 300, 32, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_CUTSCENE, 11, 77, 1287,
-    .play_cutscene = { 1, 10, 65535, 65535 }
+    .play_cutscene = { 1, 264, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 59, 256, 1312,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SMALL_VAT__BREAK, 0, 0, 1, 13, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SMALL_VAT__BREAK, 0, 0, 1, 267, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CANCEL_ANIMATION, 60, 48, 1296,
-    .cancel_animation = { 0, 14 }
+    .cancel_animation = { 0, 268 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 61, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_BREAK, 0, 256, 4096, 0, 13 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_BREAK, 0, 256, 4096, 0, 267 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 62, 256, 1312,
-    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SMALL_VAT__CRACK, 0, 0, 1, 11, 65535 }
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__SMALL_VAT__CRACK, 0, 0, 1, 265, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 63, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 11 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 265 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 64, 264, 1336,
-    .enemy_spawn = { 2, RAVEN_ENEMY_ID_RAT__FALLEN, 1, 13, 65535, 65535 }
+    .enemy_spawn = { 2, RAVEN_ENEMY_ID_RAT__FALLEN, 1, 267, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY, 65, 0, 0,
-    .remove_enemy = { 2, 14 }
+    .remove_enemy = { 2, 268 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 66, 0, 1227,
-    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 7 }
+    .play_sfx = { RAVEN_SFX_ID_GLASS_CLICK, 0, 256, 4096, 0, 261 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 50, 0, 740,
-    .play_sfx = { RAVEN_SFX_ID_WHEEP, 0, 256, 1024, 0, 1 }
+    .play_sfx = { RAVEN_SFX_ID_WHEEP, 0, 256, 1024, 0, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 67, 15, 1071,
-    .play_sfx = { RAVEN_SFX_ID_NAB, 0, 256, 1024, 0, 2 }
+    .play_sfx = { RAVEN_SFX_ID_NAB, 0, 256, 1024, 0, 256 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 68, 15, 1071,
-    .play_sfx = { RAVEN_SFX_ID_CROW2, 0, 256, 1024, 0, 3 }
+    .play_sfx = { RAVEN_SFX_ID_CROW2, 0, 256, 1024, 0, 257 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 69, 0, 0,
-    .play_sfx = { RAVEN_SFX_ID_SLURP, 0, 256, 1024, 0, 0 }
+    .play_sfx = { RAVEN_SFX_ID_SLURP, 0, 256, 1024, 0, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_SET_FLAG, 70, 0, 0,
-    .set_flag = { 65535, 5 }
+    .set_flag = { 65535, 259 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_SET_EFFECT, 71, 0, 761,
-    .set_effect = { 2, 19, 65535, 65535, 65535, 65535 }
+    .set_effect = { 256, 273, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DISABLE_TILE_ANIMATION, 72, 240, 1104,
-    .disable_tile_animation = { 64, 16, 16 }
+    .disable_tile_animation = { 64, 16, 270 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD, 77, 0, 0,
-    .play_mod = { RAVEN_MOD_ID_BWV106, 256, 1, 0, 14 }
+    .play_mod = { RAVEN_MOD_ID_BWV106, 256, 1, 0, 268 }
   },
 };
 
@@ -70634,7 +70694,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 6 }
+    .activate_effect = { 260 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_RESIZE_DARKNESS,
@@ -70646,7 +70706,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 7 }
+    .activate_effect = { 261 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_RESIZE_DARKNESS,
@@ -70658,7 +70718,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 8 }
+    .activate_effect = { 262 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_MOVE_DARKNESS,
@@ -70690,7 +70750,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_0[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 9 }
+    .activate_effect = { 263 }
   },
 };
 
@@ -70729,7 +70789,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 11 }
+    .activate_effect = { 265 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES,
@@ -70737,7 +70797,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 12 }
+    .activate_effect = { 266 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES,
@@ -70745,7 +70805,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 13 }
+    .activate_effect = { 267 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_SET_DARKNESS,
@@ -70757,7 +70817,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 16 }
+    .activate_effect = { 270 }
   },
   {
     RAVEN_ROOM_ACTION_TYPE_WAIT_FRAMES,
@@ -70781,7 +70841,7 @@ static const struct RAVEN_ROOM_CUTSCENE_ACTION raven_room_cutscene_west__lab_1[]
   },
   {
     RAVEN_ROOM_ACTION_TYPE_ACTIVATE_EFFECT,
-    .activate_effect = { 14 }
+    .activate_effect = { 268 }
   },
 };
 
@@ -70817,7 +70877,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__hub[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP, 5, 160, 32,
-    .get_pickup = { 1, 60, 10, 1, 65535, 65535, 65535 }
+    .get_pickup = { 1, 60, 10, 18, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DOOR, 6, 304, 128,
@@ -70825,7 +70885,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__hub[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 7, 0, 0,
-    .play_sfx = { RAVEN_SFX_ID_WHEEP, 0, 256, 1024, 0, 1 }
+    .play_sfx = { RAVEN_SFX_ID_WHEEP, 0, 256, 1024, 0, 18 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_DOOR, 8, 0, 128,
@@ -70843,11 +70903,11 @@ static const struct RAVEN_ROOM_MAP_INFO raven_room_maps_test__save[] = {
 static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__save[] = {
   {
     RAVEN_ROOM_TRIGGER_TYPE_SAVE_GAME, 0, 98, 76,
-    .save_game = { 20 }
+    .save_game = { 256 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON, 1, 144, 144,
-    .wall_button = { 16, 16, 5, 65535, 20, 65535, 65535, 65535 }
+    .wall_button = { 16, 16, 5, 65535, 256, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAYER_SPAWN, 2, 48, 112,
@@ -70869,7 +70929,7 @@ static const struct RAVEN_ROOM_MAP_INFO raven_room_maps_test__music[] = {
 static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__music[] = {
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_MOD, 7, 0, 0,
-    .play_mod = { RAVEN_MOD_ID_PIANO, 256, 0, 1, 37 }
+    .play_mod = { RAVEN_MOD_ID_PIANO, 256, 0, 1, 0 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAYER_SPAWN, 8, 16, 144,
@@ -70881,23 +70941,23 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__music[] = 
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_START_ANIMATION, 4, 160, 173,
-    .start_animation = { RAVEN_SPRITE_ANIMATION_ID_NPCS__PIANIST, 1, 0, 1, 0, 0, 0, 37 }
+    .start_animation = { RAVEN_SPRITE_ANIMATION_ID_NPCS__PIANIST, 1, 0, 1, 0, 0, 0, 0 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION, 5, 131, 66,
-    .update_animation = { 1, 0, 1, 1, 0, 0, 0, 21 }
+    .update_animation = { 1, 0, 1, 1, 0, 0, 0, 1 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION, 15, 131, 66,
-    .update_animation = { 1, 0, 1, 2, 4, 0, 0, 22 }
+    .update_animation = { 1, 0, 1, 2, 4, 0, 0, 2 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION, 16, 131, 66,
-    .update_animation = { 1, 0, 1, 4, 0, 0, 0, 24 }
+    .update_animation = { 1, 0, 1, 4, 0, 0, 0, 4 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_UPDATE_ANIMATION, 17, 131, 66,
-    .update_animation = { 1, 0, 1, 3, 0, 0, 0, 23 }
+    .update_animation = { 1, 0, 1, 3, 0, 0, 0, 3 }
   },
 };
 
