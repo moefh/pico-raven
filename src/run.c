@@ -223,6 +223,13 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
             }
             break;
 
+        case RAVEN_ROOM_TRIGGER_TYPE_DELAY_EFFECT:
+            if (tr->delay_effect.on_effect_id == effect_id &&
+                tr->delay_effect.set_effect_id != 0xffff) {
+                game_state_add_room_timer(tr->delay_effect.set_effect_id, tr->delay_effect.delay_frames);
+            }
+            break;
+
         case RAVEN_ROOM_TRIGGER_TYPE_SET_EFFECT:
             if (tr->set_effect.on_effect_id == effect_id &&
                 tr->set_effect.set_effect_id != 0xffff &&
@@ -242,6 +249,35 @@ void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene)
     }
 
     game_state_set_effect(effect_id);
+}
+
+void game_state_add_room_timer(uint16_t set_effect_id, uint16_t num_frames)
+{
+    if (game_state.num_room_timers < GAME_STATE_MAX_ROOM_TIMERS) {
+        struct GAME_TIMER *timer = &game_state.room_timers[game_state.num_room_timers++];
+        timer->set_effect_id = set_effect_id;
+        timer->frames_left = num_frames;
+    }
+}
+
+void game_state_update_timers(void)
+{
+    for (int t = 0; t < game_state.num_room_timers; ) {
+        struct GAME_TIMER *timer = &game_state.room_timers[t];
+        if (timer->frames_left > 0) {
+            timer->frames_left--;
+        }
+        if (timer->frames_left == 0) {
+            game_state_activate_effect(timer->set_effect_id, false);
+            int num_move = game_state.num_room_timers - (t+1);
+            memmove(&game_state.room_timers[t],
+                    &game_state.room_timers[t+1],
+                    sizeof(struct GAME_TIMER) * num_move);
+            game_state.num_room_timers--;
+        } else {
+            t++;
+        }
+    }
 }
 
 void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction)

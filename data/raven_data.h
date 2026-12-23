@@ -4,7 +4,7 @@
 
 #define RAVEN_DATA_VGA_BITS_PER_PIXEL 8
 #define RAVEN_DATA_VGA_SYNC_BITS 0xc0
-#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026122100072810
+#define RAVEN_DATA_SAVE_TIMESTAMP 0x2026122300090602
 
 // ================================================================
 // === ASSET IDS
@@ -630,6 +630,8 @@ enum RAVEN_ROOM_TEST__HUB_TRG_NAMES {
   RAVEN_ROOM_TEST__HUB_TRG_DOORS__MUSIC,
   RAVEN_ROOM_TEST__HUB_TRG_PICKUP_AMMO,
   RAVEN_ROOM_TEST__HUB_TRG_DOORS__SAVE,
+  RAVEN_ROOM_TEST__HUB_TRG_EFFECTS__EXPLOSION,
+  RAVEN_ROOM_TEST__HUB_TRG_EFFECTS__DELAY_EXPLOSION,
   RAVEN_ROOM_TEST__HUB_NUM_TRIGGERS,
 };
 
@@ -638,6 +640,8 @@ enum RAVEN_ROOM_TEST__HUB_CUTSCENE_NAMES {
 };
 
 enum RAVEN_ROOM_TEST__HUB_EFFECT_NAMES {
+  RAVEN_ROOM_TEST__HUB_EFFECT_RAT_DIED,
+  RAVEN_ROOM_TEST__HUB_EFFECT_EXPLODE,
   RAVEN_ROOM_TEST__HUB_NUM_EFFECTS,
 };
 
@@ -70152,11 +70156,11 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__buntown_ga
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 368, 254,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_PIG__WALKER, 1, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_PIG__WALKER, 1, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 4, 624, 110,
-    .enemy_spawn = { 1, RAVEN_ENEMY_ID_PIG__CHILLER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 1, RAVEN_ENEMY_ID_PIG__CHILLER, 0, 65535, 65535, 65535, 65535 }
   },
 };
 
@@ -70178,23 +70182,23 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__west_hall[
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 130, 179,
-    .enemy_spawn = { 1, RAVEN_ENEMY_ID_APPLE__CHILLER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 1, RAVEN_ENEMY_ID_APPLE__CHILLER, 0, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 3, 797, 286,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_PIG__WALKER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_PIG__WALKER, 0, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 4, 1027, 254,
-    .enemy_spawn = { 1, RAVEN_ENEMY_ID_PIG__CHILLER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 1, RAVEN_ENEMY_ID_PIG__CHILLER, 0, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 5, 386, 291,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_APPLE__WALKER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_APPLE__WALKER, 0, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 6, 496, 176,
-    .enemy_spawn = { 2, RAVEN_ENEMY_ID_APPLE__HOPPER, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 2, RAVEN_ENEMY_ID_APPLE__HOPPER, 0, 65535, 65535, 65535, 65535 }
   },
 };
 
@@ -70351,11 +70355,11 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers__old__west__lab_
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 368, 429,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 3, 645, 337,
-    .enemy_spawn = { 3, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 65535, 65535 }
+    .enemy_spawn = { 3, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 65535, 65535, 65535 }
   },
 };
 
@@ -70373,7 +70377,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers__old__west__lab_
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 1, 261, 609,
-    .enemy_spawn = { 3, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 65535, 65535 }
+    .enemy_spawn = { 3, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 65535, 65535, 65535 }
   },
 };
 
@@ -70411,11 +70415,11 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 15, 128, 1162,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 262, 1328,
-    .enemy_spawn = { 1, RAVEN_ENEMY_ID_RAT__FLOATER, 1, 65535, 65535, 65535 }
+    .enemy_spawn = { 1, RAVEN_ENEMY_ID_RAT__FLOATER, 1, 65535, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_WALL_BUTTON, 3, 80, 1520,
@@ -70467,15 +70471,15 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 22, 32, 650,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 23, 160, 554,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 24, 112, 170,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_CHANGE_TILES, 25, 48, 1296,
@@ -70527,7 +70531,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 37, 240, 714,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_SFX, 38, 13, 162,
@@ -70551,7 +70555,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 49, 96, 810,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 268, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 268, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 42, 151, 256,
@@ -70631,7 +70635,7 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_west__lab[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 64, 264, 1336,
-    .enemy_spawn = { 2, RAVEN_ENEMY_ID_RAT__FALLEN, 1, 267, 65535, 65535 }
+    .enemy_spawn = { 2, RAVEN_ENEMY_ID_RAT__FALLEN, 1, 65535, 267, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_REMOVE_ENEMY, 65, 0, 0,
@@ -70861,11 +70865,11 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__hub[] = {
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 1, 144, 170,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 0, 256, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_ENEMY_SPAWN, 2, 80, 170,
-    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 65535, 65535, 65535 }
+    .enemy_spawn = { 0, RAVEN_ENEMY_ID_RAT__LAB_RAT, 1, 256, 65535, 65535, 65535 }
   },
   {
     RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE, 3, 192, 32,
@@ -70890,6 +70894,14 @@ static const struct RAVEN_ROOM_TRIGGER_INFO raven_room_triggers_test__hub[] = {
   {
     RAVEN_ROOM_TRIGGER_TYPE_DOOR, 8, 0, 128,
     .door = { RAVEN_ROOM_ID_TEST__SAVE, 3, 65535, 65535 }
+  },
+  {
+    RAVEN_ROOM_TRIGGER_TYPE_PLAY_ONE_SHOT_ANIMATION, 9, 128, 32,
+    .play_one_shot_animation = { RAVEN_SPRITE_ANIMATION_ID_EFFECTS__EXPLOSION, 0, 0, 1, 257, 65535 }
+  },
+  {
+    RAVEN_ROOM_TRIGGER_TYPE_DELAY_EFFECT, 10, 0, 0,
+    .delay_effect = { 257, 60, 256 }
   },
 };
 
@@ -71014,7 +71026,7 @@ const struct RAVEN_ROOM raven_rooms[] = {
     { 0xffff, 0, 0, NULL }
   },
   {
-    1, 9, 0, raven_room_maps_test__hub, raven_room_triggers_test__hub, raven_room_cutscenes_test__hub,
+    1, 11, 0, raven_room_maps_test__hub, raven_room_triggers_test__hub, raven_room_cutscenes_test__hub,
     { 0xffff, 0, 0, NULL }
   },
   {
@@ -71403,4 +71415,4 @@ const struct RAVEN_SPRITE_METADATA raven_sprite_metadata[] = {
 
 #endif /* RAVEN_METADATA */
 
-// total data size: 1509183 bytes
+// total data size: 1509231 bytes

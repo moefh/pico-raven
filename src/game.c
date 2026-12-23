@@ -159,6 +159,7 @@ static void load_room(uint32_t room_id)
     load_room_tiles(room);
     memset(&game_state.effect_bits[0], 0, sizeof(game_state.effect_bits));
 
+    game_state.num_room_timers = 0;
     game_state.num_bullets = 0;
     game_state.num_anim_effects = 0;
     game_state.num_enemies = 0;

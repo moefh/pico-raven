@@ -204,6 +204,7 @@ enum RAVEN_ROOM_TRIGGER_TYPE {
    RAVEN_ROOM_TRIGGER_TYPE_GET_UPGRADE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_COLLECTABLE,
    RAVEN_ROOM_TRIGGER_TYPE_GET_PICKUP,
+   RAVEN_ROOM_TRIGGER_TYPE_DELAY_EFFECT,
    RAVEN_ROOM_TRIGGER_TYPE_SET_EFFECT,
    RAVEN_ROOM_TRIGGER_TYPE_SET_FLAG,
    RAVEN_ROOM_TRIGGER_TYPE_SAVE_GAME,
@@ -295,6 +296,7 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t enemy_num;
             uint16_t enemy_index;  // raven_enemies[]
             uint8_t direction;
+            uint16_t effect_id_on_death;
             uint16_t on_effect_id;
             uint16_t req_flag_id;
             uint16_t deny_flag_id;
@@ -439,6 +441,11 @@ struct RAVEN_ROOM_TRIGGER_INFO {
             uint16_t req_flag_id;
             uint16_t deny_flag_id;
         } on_load_room;
+        struct {
+            uint16_t set_effect_id;
+            uint16_t delay_frames;
+            uint16_t on_effect_id;
+        } delay_effect;
         struct {
             uint16_t set_effect_id;
             uint16_t on_effect_id;

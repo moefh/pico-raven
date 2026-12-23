@@ -81,7 +81,14 @@ void bullet_update_all(void)
                         const struct RAVEN_PLAYER_CHAR *player_char = game_state.player.player_char;
                         const struct RAVEN_PLAYER_CHAR_WEAPON *weapon = &player_char->weapons[bullet->weapon_index];
                         int health = enemy->health - weapon->damage;
-                        enemy->health = (health < 0) ? 0 : health;
+                        if (health <= 0) {
+                            enemy->health = 0;
+                            if (enemy->effect_id_on_death != 0xffff) {
+                                game_state_activate_effect(enemy->effect_id_on_death, false);
+                            }
+                        } else {
+                            enemy->health = health;
+                        }
                         enemy->hit_frames_left = 6;
                         collided = 1;
                         break;

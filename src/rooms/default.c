@@ -14,6 +14,7 @@ void default_room_init(uint32_t room_id)
 
 void default_room_update(void)
 {
+    game_state_update_timers();
     game_state_update_enemies();
     game_state_update_bullets();
     game_state_update_anim_effects();

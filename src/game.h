@@ -13,6 +13,7 @@
 #define GAME_STATE_MAX_BULLETS      32
 #define GAME_STATE_MAX_ENEMIES      32
 #define GAME_STATE_MAX_ROOM_PICKUPS 32
+#define GAME_STATE_MAX_ROOM_TIMERS  32
 
 #define GAME_STATE_MAX_UPGRADES      64
 #define GAME_STATE_MAX_COLLECTABLES  256
@@ -115,6 +116,7 @@ struct GAME_ENEMY {
     uint16_t health;
     uint16_t enemy_num;
     uint16_t enemy_index;     // index for raven_enemies[]
+    uint16_t effect_id_on_death;
     struct GAME_ANIMATION anim;
 };
 
@@ -187,6 +189,11 @@ struct GAME_STATE_MOD {
 struct GAME_PICKUP_RESPAWN {
     uint16_t trigger_id;
     uint16_t delay;  // 0 = still in room, 0xffff = no respawn, other = ticking down to respawn
+};
+
+struct GAME_TIMER {
+    uint16_t frames_left;
+    uint16_t set_effect_id;
 };
 
 struct GAME_PROMPT {
@@ -288,6 +295,9 @@ struct GAME_STATE {
 
     int num_pickup_respawns;
     struct GAME_PICKUP_RESPAWN pickup_respawn[GAME_STATE_MAX_ROOM_PICKUPS];
+
+    int num_room_timers;
+    struct GAME_TIMER room_timers[GAME_STATE_MAX_ROOM_TIMERS];
 
     uint32_t upgrade_bits[((GAME_STATE_MAX_UPGRADES+31)&~31)/32];
     uint32_t collectable_bits[((GAME_STATE_MAX_COLLECTABLES+31)&~31)/32];
@@ -484,16 +494,19 @@ void game_state_place_player_on_spawn(void);
 void game_state_setup_pickup_respawns(void);
 void game_state_spawn_load_room_enemies(void);
 void game_state_activate_load_room_effects(void);
+void game_state_update_timers(void);
+void game_state_add_room_timer(uint16_t set_effect_id, uint16_t num_frames);
+void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
+void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene);
+const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);
+bool game_check_enemies_player_collision(void);
 
 void game_play_sfx(const struct RAVEN_SFX *sfx, int sfx_id, int volume, int pitch_shift, bool loop);
 void game_stop_sfx(int sfx_id);
 void game_play_mod(int mod_index, uint16_t volume, bool loop);
 void game_update_mod(uint16_t volume, bool loop, bool paused);
 void game_stop_mod(void);
-void game_update_animation(struct GAME_ANIMATION *anim, int x, int y, int direction);
-void game_state_activate_effect(uint16_t effect_id, bool aborting_cutscene);
-const struct RAVEN_ROOM_TRIGGER_INFO *game_state_check_player_trigger(uint32_t trigger_type_flags);
-bool game_check_enemies_player_collision(void);
+
 void game_main_loop(void);
 
 #endif /* GAME_H_FILE */

@@ -618,6 +618,7 @@ void enemy_init(int enemy_index, const struct RAVEN_ROOM_TRIGGER_INFO *spawn)
     struct GAME_ENEMY *enemy = &game_state.enemies[enemy_index];
     enemy->enemy_index = spawn->enemy_spawn.enemy_index;
     enemy->enemy_num = spawn->enemy_spawn.enemy_num;
+    enemy->effect_id_on_death = spawn->enemy_spawn.effect_id_on_death;
     enemy->anim.anim = &raven_sprite_animations[raven_enemy->anim_index];
     enemy->health = raven_enemy->health;
     enemy->anim.sprite = &raven_sprites[enemy->anim.anim->sprite_index];
