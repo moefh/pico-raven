@@ -322,7 +322,7 @@ static void process_tick_channel_effect(int chan_num)
                 int num_ticks = ch->effect & 0x0f;
                 if (num_ticks > 0 && state.cur_tick % num_ticks == 0) {
                     if (ch->sample->loop_len > 2) {
-                        ch->sample_pos = ch->sample->loop_start;
+                        ch->sample_pos = ch->sample->loop_start << 12;
                         ch->sample_len = ch->sample->loop_start + ch->sample->loop_len;
                     } else {
                         ch->sample_pos = 0;
@@ -354,7 +354,7 @@ static void process_tick_channel_effect(int chan_num)
                 if (state.cur_tick == tick) {
                     ch->sample_advance = get_sample_advance_for_period(ch->period);
                     if (ch->sample->loop_len > 2) {
-                        ch->sample_pos = ch->sample->loop_start;
+                        ch->sample_pos = ch->sample->loop_start << 12;
                         ch->sample_len = ch->sample->loop_start + ch->sample->loop_len;
                     } else {
                         ch->sample_pos = 0;
@@ -388,8 +388,8 @@ static int start_row(void)
             }
             state.cur_row = state.jump_to_row;
             state.cur_pattern = state.mod->song_positions[state.cur_song_pos];
-            state.jump_enabled = 0;
         }
+        state.jump_enabled = 0;
     }
 
     if (state.cur_row >= MOD_NUM_ROWS) {   // scroll to next song position
