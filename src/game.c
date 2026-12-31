@@ -435,7 +435,7 @@ static void update_pause(void)
         switch (game_state.pause.cur_item) {
         case 0: game_state_enter_game_run(false); break;
         case 1: game_state_enter_fade_out(GAME_RUN_STATE_LOAD, 0xff); break;
-        case 2: save_game(); game_state_enter_game_run(true); break;
+        case 2: save_game(); game_state_enter_game_run(false); break;
         case 3: game_state_enter_title(true); break;
         }
     }
